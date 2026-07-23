@@ -1,0 +1,1 @@
+export function MetricCard({ title, value, hint }: { title: string; value: string | number; hint?: string }) { return <article className="card metric"><span>{title}</span><strong>{value}</strong>{hint && <small>{hint}</small>}</article>; }
