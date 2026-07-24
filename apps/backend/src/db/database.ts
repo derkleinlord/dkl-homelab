@@ -1,10 +1,58 @@
-import Database from 'better-sqlite3';
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
+import mysql, { type Pool, type RowDataPacket } from 'mysql2/promise';
 import { env } from '../config/env.js';
-import { schema } from './schema.js';
+import { tables } from './schema.js';
 
-mkdirSync(dirname(env.DATABASE_URL), { recursive: true });
-export const db = new Database(env.DATABASE_URL);
-db.pragma('journal_mode = WAL');
-db.exec(schema);
+let pool: Pool | undefined;
+
+export function getDb(): Pool {
+  if (!pool) throw new Error('Die Datenbank wurde noch nicht initialisiert.');
+  return pool;
+}
+
+export async function initializeDatabase(): Promise<void> {
+  const serverConnection = await mysql.createConnection({
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    user: env.DB_USER,
+    password: env.DB_PASSWORD
+  });
+
+  try {
+    await serverConnection.query(
+      `CREATE DATABASE IF NOT EXISTS \`${env.DB_DATABASE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+    );
+  } finally {
+    await serverConnection.end();
+  }
+
+  pool = mysql.createPool({
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    user: env.DB_USER,
+    password: env.DB_PASSWORD,
+    database: env.DB_DATABASE,
+    connectionLimit: env.DB_CONNECTION_LIMIT,
+    waitForConnections: true,
+    charset: 'utf8mb4'
+  });
+
+  for (const [tableName, definition] of Object.entries(tables)) {
+    await pool.query(definition.create);
+
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT COLUMN_NAME
+       FROM information_schema.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?`,
+      [env.DB_DATABASE, tableName]
+    );
+    const existingColumns = new Set(rows.map((row) => String(row.COLUMN_NAME)));
+
+    for (const [columnName, columnDefinition] of Object.entries(definition.columns)) {
+      if (!existingColumns.has(columnName)) {
+        await pool.query(
+          `ALTER TABLE \`${tableName}\` ADD COLUMN \`${columnName}\` ${columnDefinition}`
+        );
+      }
+    }
+  }
+}

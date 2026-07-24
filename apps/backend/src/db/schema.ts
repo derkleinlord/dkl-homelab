@@ -1,28 +1,71 @@
-export const schema = `
-CREATE TABLE IF NOT EXISTS users (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK(role IN ('viewer','operator','admin','owner')),
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-CREATE TABLE IF NOT EXISTS proxmox_connections (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  api_url TEXT NOT NULL,
-  username TEXT NOT NULL,
-  token_id TEXT NOT NULL,
-  encrypted_token TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-CREATE TABLE IF NOT EXISTS activity_logs (
-  id TEXT PRIMARY KEY,
-  user_id TEXT,
-  action TEXT NOT NULL,
-  target_system TEXT NOT NULL,
-  result TEXT NOT NULL,
-  error_message TEXT,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-`;
+export type TableDefinition = {
+  create: string;
+  columns: Record<string, string>;
+};
+
+export const tables: Record<string, TableDefinition> = {
+  users: {
+    create: `
+      CREATE TABLE IF NOT EXISTS users (
+        id VARCHAR(36) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        email VARCHAR(320) NOT NULL UNIQUE,
+        password_hash VARCHAR(255) NOT NULL,
+        role ENUM('viewer', 'operator', 'admin', 'owner') NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `,
+    columns: {
+      id: 'VARCHAR(36) NOT NULL',
+      name: 'VARCHAR(255) NOT NULL',
+      email: 'VARCHAR(320) NOT NULL',
+      password_hash: 'VARCHAR(255) NOT NULL',
+      role: "ENUM('viewer', 'operator', 'admin', 'owner') NOT NULL",
+      created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
+    }
+  },
+  proxmox_connections: {
+    create: `
+      CREATE TABLE IF NOT EXISTS proxmox_connections (
+        id VARCHAR(36) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        api_url TEXT NOT NULL,
+        username VARCHAR(255) NOT NULL,
+        token_id VARCHAR(255) NOT NULL,
+        encrypted_token TEXT NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `,
+    columns: {
+      id: 'VARCHAR(36) NOT NULL',
+      name: 'VARCHAR(255) NOT NULL',
+      api_url: 'TEXT NOT NULL',
+      username: 'VARCHAR(255) NOT NULL',
+      token_id: 'VARCHAR(255) NOT NULL',
+      encrypted_token: 'TEXT NOT NULL',
+      created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
+    }
+  },
+  activity_logs: {
+    create: `
+      CREATE TABLE IF NOT EXISTS activity_logs (
+        id VARCHAR(36) PRIMARY KEY,
+        user_id VARCHAR(36) NULL,
+        action VARCHAR(255) NOT NULL,
+        target_system VARCHAR(255) NOT NULL,
+        result VARCHAR(255) NOT NULL,
+        error_message TEXT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `,
+    columns: {
+      id: 'VARCHAR(36) NOT NULL',
+      user_id: 'VARCHAR(36) NULL',
+      action: 'VARCHAR(255) NOT NULL',
+      target_system: 'VARCHAR(255) NOT NULL',
+      result: 'VARCHAR(255) NOT NULL',
+      error_message: 'TEXT NULL',
+      created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
+    }
+  }
+};

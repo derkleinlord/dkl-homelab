@@ -1,8 +1,15 @@
 # DKL Homelab
 
-Modulare Verwaltungsoberfläche für Server, Proxmox, Dienste und spätere Homelab-Integrationen.
+Modulare Verwaltungsoberfläche für Server, Proxmox, Dienste und spätere
+Homelab-Integrationen. Das Backend verwendet MariaDB und kann mit PM2 dauerhaft
+betrieben werden.
 
-## Start
+## Installation
+
+Die vollständige Anleitung mit Voraussetzungen, Konfiguration und Startbefehlen
+steht in [INSTALLATION.md](./INSTALLATION.md).
+
+Kurzstart im Projektordner:
 
 ```bash
 cp .env.example .env
@@ -10,8 +17,17 @@ npm install
 npm run dev
 ```
 
-Frontend: http://localhost:5173
-Backend: http://localhost:4000/api
+Produktions-Build erstellen und das PM2-Backend starten oder neu starten:
+
+```bash
+chmod +x homelab.sh
+./homelab.sh
+```
+
+Danach sind die Anwendungen standardmäßig unter folgenden Adressen erreichbar:
+
+- Webseite: http://localhost:5173
+- Backend-API: http://localhost:4000/api
 
 ## Aktueller Umfang
 

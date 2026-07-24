@@ -1,21 +1,22 @@
-import Fastify from 'fastify';
+import Fastify, { type FastifyError } from 'fastify';
 import cors from '@fastify/cors';
 import secureSession from '@fastify/secure-session';
 import { createHash } from 'node:crypto';
 import { env } from './config/env.js';
-import './db/database.js';
+import { initializeDatabase } from './db/database.js';
 import { authRoutes } from './routes/auth.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { proxmoxRoutes } from './routes/proxmox.js';
 
 const app = Fastify({ logger: true });
+await initializeDatabase();
 await app.register(cors, { origin: env.FRONTEND_ORIGIN, credentials: true });
 await app.register(secureSession, { key: createHash('sha256').update(env.SESSION_SECRET).digest(), cookie: { path: '/', httpOnly: true, sameSite: 'lax' } });
 await app.register(authRoutes, { prefix: '/api' });
 await app.register(dashboardRoutes, { prefix: '/api' });
 await app.register(proxmoxRoutes, { prefix: '/api' });
 
-app.setErrorHandler((error, _request, reply) => {
+app.setErrorHandler((error: FastifyError, _request, reply) => {
   app.log.error(error);
   reply.code(error.statusCode ?? 500).send({ message: error.message || 'Unerwarteter Fehler.' });
 });

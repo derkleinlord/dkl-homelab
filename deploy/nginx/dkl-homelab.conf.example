@@ -1,0 +1,51 @@
+# Nach /etc/nginx/sites-available/dkl-homelab kopieren und anpassen.
+#
+# Ersetzen:
+#   homelab.example.de  -> eigene Domain oder IP-Adresse
+#   /var/www/dkl-homelab/apps/frontend/dist -> tatsächlicher absoluter Pfad
+
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name homelab.example.de;
+
+    root /var/www/dkl-homelab/apps/frontend/dist;
+    index index.html;
+
+    # Maximale Größe von Anfragen an Frontend und API.
+    client_max_body_size 20m;
+
+    # Backend-API, die über PM2 auf Port 4000 läuft.
+    location /api/ {
+        proxy_pass http://127.0.0.1:4000;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+
+    # Statische Dateien lange zwischenspeichern.
+    location ~* \.(?:css|js|mjs|map|jpg|jpeg|png|gif|svg|ico|webp|woff|woff2|ttf)$ {
+        try_files $uri =404;
+        expires 7d;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    # React-Routen immer über index.html auflösen.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Versteckte Dateien nicht ausliefern.
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}
