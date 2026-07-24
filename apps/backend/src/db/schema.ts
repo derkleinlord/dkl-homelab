@@ -33,6 +33,7 @@ export const tables: Record<string, TableDefinition> = {
         username VARCHAR(255) NOT NULL,
         token_id VARCHAR(255) NOT NULL,
         encrypted_token TEXT NOT NULL,
+        encrypted_console_password TEXT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `,
@@ -43,6 +44,7 @@ export const tables: Record<string, TableDefinition> = {
       username: 'VARCHAR(255) NOT NULL',
       token_id: 'VARCHAR(255) NOT NULL',
       encrypted_token: 'TEXT NOT NULL',
+      encrypted_console_password: 'TEXT NULL',
       created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
     }
   },

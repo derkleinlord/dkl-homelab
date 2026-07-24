@@ -1,0 +1,62 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { FitAddon } from '@xterm/addon-fit';
+import { Terminal } from '@xterm/xterm';
+import '@xterm/xterm/css/xterm.css';
+import { api } from '../services/api';
+
+type ConsoleTarget = { title: string; node: string; type: 'node' | 'qemu' | 'lxc'; id?: number };
+
+export function ConsoleDialog({ title, url, onClose }: { title: string; url: string; onClose: () => void }) {
+  const target = useMemo<ConsoleTarget>(() => {
+    const source = new URL(url);
+    const consoleType = source.searchParams.get('console');
+    return { title, node: source.searchParams.get('node') ?? '', type: consoleType === 'kvm' ? 'qemu' : consoleType === 'lxc' ? 'lxc' : 'node', id: source.searchParams.get('vmid') ? Number(source.searchParams.get('vmid')) : undefined };
+  }, [title, url]);
+  const container = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let socket: WebSocket | undefined;
+    let terminal: Terminal | undefined;
+    let rfb: any;
+    let cancelled = false;
+    async function connect() {
+      try {
+        const session = await api<{ websocketPath: string; mode: 'terminal' | 'vnc'; vncPassword?: string }>('/proxmox/console-sessions', { method: 'POST', body: JSON.stringify({ node: target.node, type: target.type, id: target.id }) });
+        if (cancelled || !container.current) return;
+        const websocketUrl = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}${session.websocketPath}`;
+        if (session.mode === 'vnc') {
+          const { default: RFB } = await import('@novnc/novnc/core/rfb.js');
+          if (cancelled || !container.current) return;
+          rfb = new RFB(container.current, websocketUrl, { shared: true, credentials: { password: session.vncPassword ?? '' } });
+          rfb.scaleViewport = true; rfb.resizeSession = true;
+          rfb.addEventListener('credentialsrequired', () => rfb.sendCredentials({ password: session.vncPassword ?? '' }));
+          rfb.addEventListener('securityfailure', () => setError('Die VNC-Authentifizierung ist fehlgeschlagen.'));
+          rfb.addEventListener('disconnect', (event: any) => { if (!event.detail?.clean) setError('Die VM-Konsole wurde getrennt.'); });
+        } else {
+          terminal = new Terminal({ cursorBlink: true, convertEol: true, theme: { background: '#050a12', foreground: '#e7eefc' } });
+          const fit = new FitAddon(); terminal.loadAddon(fit); terminal.open(container.current); fit.fit();
+          socket = new WebSocket(websocketUrl, 'binary'); socket.binaryType = 'arraybuffer';
+          socket.onopen = () => { fit.fit(); socket?.send(`1:${terminal!.cols}:${terminal!.rows}:`); };
+          socket.onmessage = (event) => terminal?.write(typeof event.data === 'string' ? event.data : new Uint8Array(event.data));
+          socket.onerror = () => setError('Die Terminal-Verbindung konnte nicht hergestellt werden.');
+          socket.onclose = (event) => { if (!event.wasClean) setError(event.reason || 'Die Terminal-Verbindung wurde getrennt.'); };
+          terminal.onData((data) => socket?.readyState === WebSocket.OPEN && socket.send(data));
+          terminal.onResize(({ cols, rows }) => socket?.readyState === WebSocket.OPEN && socket.send(`1:${cols}:${rows}:`));
+        }
+      } catch (reason) { setError(reason instanceof Error ? reason.message : 'Konsole konnte nicht geöffnet werden.'); }
+    }
+    void connect();
+    document.body.classList.add('modal-open');
+    const closeOnEscape = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
+    document.addEventListener('keydown', closeOnEscape);
+    return () => { cancelled = true; socket?.close(); terminal?.dispose(); rfb?.disconnect(); document.removeEventListener('keydown', closeOnEscape); document.body.classList.remove('modal-open'); };
+  }, [target, onClose]);
+
+  return <div className="console-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <section className="console-dialog" role="dialog" aria-modal="true" aria-label={target.title}>
+      <header className="console-header"><div><span>Konsole</span><strong>{target.title}</strong></div><div className="console-header-actions"><button type="button" aria-label="Konsole schließen" onClick={onClose}><X size={20}/></button></div></header>
+      {error && <div className="console-error">{error}</div>}<div ref={container} className="console-surface"/>
+    </section>
+  </div>;
+}

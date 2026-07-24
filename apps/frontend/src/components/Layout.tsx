@@ -1,4 +1,18 @@
 import type { ReactNode } from 'react';
-import { Activity, Boxes, Container, Database, Gauge, HardDrive, Home, Network, Settings, Shield, Server, Users } from 'lucide-react';
-const nav = [['Übersicht', Home], ['Infrastruktur', Server], ['Proxmox', Shield], ['Virtuelle Maschinen', Gauge], ['LXC-Container', Container], ['Docker', Boxes], ['Dienste', Activity], ['Netzwerk', Network], ['Speicher', HardDrive], ['Backups', Database], ['Ollama', Activity], ['Logs', Activity], ['Benutzer', Users], ['Einstellungen', Settings]] as const;
-export function Layout({ children }: { children: ReactNode }) { return <div className="shell"><aside><h1>DKL Homelab</h1><nav>{nav.map(([label, Icon]) => <a key={label} href="#"><Icon size={18}/>{label}</a>)}</nav></aside><main>{children}</main></div>; }
+import { Home, Settings, Shield } from 'lucide-react';
+
+export type View = 'dashboard' | 'proxmox' | 'settings';
+
+const nav: readonly [View, string, string, typeof Home][] = [
+  ['dashboard', '/', 'Übersicht', Home],
+  ['proxmox', '/proxmox', 'Proxmox', Shield],
+  ['settings', '/settings', 'Einstellungen', Settings]
+];
+
+export function Layout({ children, view, onNavigate }: { children: ReactNode; view: View; onNavigate: (view: View) => void }) {
+  return <div className="shell"><aside><h1>DKL Homelab</h1><nav>{nav.map(([id, path, label, Icon]) =>
+    <a href={path} className={view === id ? 'nav-item active' : 'nav-item'} key={id} onClick={(event) => { event.preventDefault(); onNavigate(id); }}>
+      <Icon size={18}/>{label}
+    </a>
+  )}</nav></aside><main>{children}</main></div>;
+}

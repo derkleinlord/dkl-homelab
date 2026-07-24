@@ -29,6 +29,9 @@ if [[ ! -f ".env" ]]; then
   exit 1
 fi
 
+# Synchronisiert auch neu hinzugefügte Workspace-Abhängigkeiten.
+npm install --include=dev
+
 if [[ ! -x "node_modules/.bin/tsc" ]] ||
    [[ ! -x "node_modules/.bin/vite" ]] ||
    [[ ! -x "node_modules/.bin/pm2" ]]; then
