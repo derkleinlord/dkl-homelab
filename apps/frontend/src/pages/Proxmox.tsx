@@ -8,10 +8,21 @@ import type { ProxmoxResource } from '../types/domain';
 type Resources = {
   vms: ProxmoxResource[];
   lxcs: ProxmoxResource[];
-  nodes: { name: string; ip?: string; status: 'online' | 'warning' | 'offline'; cpu: number; ram: number; storage: number; shellUrl?: string }[];
+  nodes: { name: string; ip?: string; status: 'online' | 'warning' | 'offline'; cpu: number; ram: number; storage: number; cpuModel?: string; cpuCores?: number; ramUsedBytes?: number; ramBytes?: number; storageUsedBytes?: number; storageBytes?: number; shellUrl?: string }[];
   errors: { connection: string; message: string }[];
 };
 type PendingAction = { type: 'vm' | 'lxc'; item: ProxmoxResource; action: 'start' | 'stop' | 'restart' };
+
+function formatBytes(bytes?: number) {
+  if (!bytes) return undefined;
+  const gibibytes = bytes / 1024 ** 3;
+  return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: gibibytes >= 10 ? 0 : 1 }).format(gibibytes)} GiB`;
+}
+
+function formatUsage(used?: number, total?: number) {
+  if (!total) return undefined;
+  return used !== undefined ? `${formatBytes(used) ?? '0 GiB'} / ${formatBytes(total)}` : formatBytes(total);
+}
 
 export function Proxmox() {
   const [resources, setResources] = useState<Resources>();
@@ -84,7 +95,7 @@ export function Proxmox() {
   return <section><header className="top"><div><span>Proxmox</span><h2>VM- und LXC-Übersicht</h2></div></header>
     {message && <p className="notice">{message}</p>}{error && <p className="error">{error}</p>}
     {resources?.errors.map((item) => <p className="error" key={item.connection}><strong>{item.connection}:</strong> {item.message}</p>)}
-    <div className="grid metrics">{resources?.nodes.map((node) => <article className="card" key={node.name}><h3>{node.name}</h3><StatusBadge status={node.status}/>{node.ip && <p className="node-ip">{node.ip}</p>}<p>CPU {node.cpu}% · RAM {node.ram}%</p><div className="actions">{node.shellUrl && <button className="ghost" onClick={() => setConsoleTarget({ title: node.name, url: node.shellUrl! })}>Konsole</button>}<button className="danger-button" onClick={() => setPendingNode(node.name)}>Node neu starten</button></div></article>)}</div>
+    <div className="grid metrics">{resources?.nodes.map((node) => <article className="card" key={node.name}><h3>{node.name}</h3><StatusBadge status={node.status}/>{node.ip && <p className="node-ip">{node.ip}</p>}<p>CPU {node.cpu}% · RAM {node.ram}% · Speicher {node.storage}%</p>{(node.cpuModel || node.cpuCores || node.ramBytes || node.storageBytes) && <dl className="node-hardware">{node.cpuModel && <><dt>Prozessor</dt><dd>{node.cpuModel}</dd></>}{node.cpuCores && <><dt>CPU-Kerne</dt><dd>{node.cpuCores}</dd></>}{node.ramBytes && <><dt>RAM</dt><dd>{formatUsage(node.ramUsedBytes, node.ramBytes)}</dd></>}{node.storageBytes && <><dt>Speicher</dt><dd>{formatUsage(node.storageUsedBytes, node.storageBytes)}</dd></>}</dl>}<div className="actions">{node.shellUrl && <button className="ghost" onClick={() => setConsoleTarget({ title: node.name, url: node.shellUrl! })}>Konsole</button>}<button className="danger-button" onClick={() => setPendingNode(node.name)}>Node neu starten</button></div></article>)}</div>
     {table('Virtuelle Maschinen', 'vm', resources?.vms)}{table('LXC-Container', 'lxc', resources?.lxcs)}
     <ConfirmDialog
       open={Boolean(pendingAction)}

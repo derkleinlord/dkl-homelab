@@ -17,6 +17,10 @@ const consoleSchema = z.object({ node: z.string(), type: z.enum(['node', 'qemu',
 type ConnectionRow = RowDataPacket & { name: string; apiUrl: string; username: string; tokenId: string; encryptedToken: string; encryptedConsolePassword?: string | null };
 type ClusterResource = { type: string; node?: string; name?: string; vmid?: number; status?: string; cpu?: number; mem?: number; maxmem?: number; disk?: number; maxdisk?: number };
 type ClusterStatus = { type: string; name?: string; ip?: string };
+type NodeStatus = {
+  cpuinfo?: { model?: string; cpus?: number; cores?: number };
+  memory?: { total?: number };
+};
 type QemuInterface = { name?: string; 'ip-addresses'?: { 'ip-address'?: string }[] };
 type LxcInterface = { name?: string; inet?: string; inet6?: string };
 type GuestResource = { id: number; name: string; node: string; status: 'running' | 'stopped'; cpu: number; ram: number; ips: string[]; consoleUrl: string };
@@ -128,7 +132,7 @@ export async function proxmoxRoutes(app: FastifyInstance) {
 
   app.get('/proxmox/resources', { preHandler: requireAuth() }, async () => {
     const [connections] = await loadConnections();
-    const nodes: { name: string; ip?: string; status: 'online' | 'offline'; cpu: number; ram: number; storage: number; shellUrl?: string }[] = [];
+    const nodes: { name: string; ip?: string; status: 'online' | 'offline'; cpu: number; ram: number; storage: number; cpuModel?: string; cpuCores?: number; ramUsedBytes?: number; ramBytes?: number; storageUsedBytes?: number; storageBytes?: number; shellUrl?: string }[] = [];
     const vms: GuestResource[] = [];
     const lxcs: typeof vms = [];
     const errors: { connection: string; message: string }[] = [];
@@ -138,10 +142,12 @@ export async function proxmoxRoutes(app: FastifyInstance) {
         const clusterStatus = await proxmoxRequest<ClusterStatus[]>(connection, '/cluster/status').catch(() => []);
         const nodeIps = new Map(clusterStatus.filter((item) => item.type === 'node').map((item) => [item.name, item.ip]));
         const connectionGuests: { type: 'qemu' | 'lxc'; guest: GuestResource }[] = [];
+        const connectionNodes: { name: string; index: number }[] = [];
         for (const resource of resources) {
           if (resource.type === 'node') {
             const name = resource.node ?? resource.name ?? connection.name;
-            nodes.push({ name, ip: nodeIps.get(name), status: resource.status === 'online' ? 'online' : 'offline', cpu: percent(resource.cpu), ram: memoryPercent(resource.mem, resource.maxmem), storage: memoryPercent(resource.disk, resource.maxdisk), shellUrl: proxmoxConsoleUrl(connection, 'shell', name) });
+            nodes.push({ name, ip: nodeIps.get(name), status: resource.status === 'online' ? 'online' : 'offline', cpu: percent(resource.cpu), ram: memoryPercent(resource.mem, resource.maxmem), storage: memoryPercent(resource.disk, resource.maxdisk), ramUsedBytes: resource.mem, ramBytes: resource.maxmem, storageUsedBytes: resource.disk, storageBytes: resource.maxdisk, shellUrl: proxmoxConsoleUrl(connection, 'shell', name) });
+            connectionNodes.push({ name, index: nodes.length - 1 });
           } else if ((resource.type === 'qemu' || resource.type === 'lxc') && resource.vmid !== undefined) {
             const name = resource.name || `${resource.type}-${resource.vmid}`;
             const node = resource.node ?? connection.name;
@@ -150,6 +156,17 @@ export async function proxmoxRoutes(app: FastifyInstance) {
             connectionGuests.push({ type: resource.type, guest: item });
           }
         }
+        await Promise.all(connectionNodes.map(async ({ name, index }) => {
+          if (nodes[index].status !== 'online') return;
+          try {
+            const status = await proxmoxRequest<NodeStatus>(connection, `/nodes/${encodeURIComponent(name)}/status`);
+            nodes[index].cpuModel = status.cpuinfo?.model;
+            nodes[index].cpuCores = status.cpuinfo?.cpus ?? status.cpuinfo?.cores;
+            nodes[index].ramBytes = status.memory?.total;
+          } catch {
+            // Fehlende Status-Rechte dürfen die übrige Proxmox-Übersicht nicht blockieren.
+          }
+        }));
         await Promise.all(connectionGuests.map(async ({ type, guest }) => {
           if (guest.status !== 'running') return;
           try {

@@ -178,6 +178,13 @@
   font-size: .85rem;
 }
 
+.usage-capacity {
+  margin-left: auto;
+  color: var(--text);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
 .node-usage .bar {
   grid-template-columns: 45px 1fr 55px;
   margin: .35rem 0;
