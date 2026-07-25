@@ -106,6 +106,18 @@ export function Dashboard() {
       <MetricCard title="LXC-Container" value={data.lxcs.length}/>
       <MetricCard title="Aktive VMs & LXCs" value={runningGuests}/>
     </section>
+    <div className="section-heading"><div><span>Live-Auslastung</span><h3>Proxmox Nodes</h3></div></div>
+    {data.nodes.length === 0 ? <article className="card empty-state"><Server size={32}/><h3>Keine Proxmox Nodes gefunden</h3><p>Richte zuerst eine Verbindung in den Einstellungen ein.</p></article> :
+      <section className="grid node-grid">{data.nodes.map((node) => <article className="card node-usage" key={node.name}>
+        <div className="node-header"><div className="node-title"><Server size={22}/><div><h3>{node.name}</h3><small>Proxmox Node</small></div></div><StatusBadge status={node.status}/></div>
+        <div className="usage-label"><Cpu size={17}/><span>Prozessor</span>{node.cpuCores && <strong className="usage-capacity">{node.cpuCores} Kerne</strong>}</div><Usage label="CPU" value={node.cpu}/>
+        <div className="usage-label"><MemoryStick size={17}/><span>Arbeitsspeicher</span>{node.ramBytes && <strong className="usage-capacity">{formatUsage(node.ramUsedBytes, node.ramBytes)}</strong>}</div><Usage label="RAM" value={node.ram}/>
+        <div className="usage-label"><Boxes size={17}/><span>Lokaler Speicher</span>{node.storageBytes && <strong className="usage-capacity">{formatUsage(node.storageUsedBytes, node.storageBytes)}</strong>}</div><Usage label="Disk" value={node.storage}/>
+      </article>)}</section>}
+    <section className="grid two guest-summary">
+      <article className="card"><h3>Virtuelle Maschinen</h3><strong className="summary-number">{data.vms.filter((vm) => vm.status === 'running').length}</strong><span className="muted"> von {data.vms.length} laufen</span></article>
+      <article className="card"><h3>LXC-Container</h3><strong className="summary-number">{data.lxcs.filter((lxc) => lxc.status === 'running').length}</strong><span className="muted"> von {data.lxcs.length} laufen</span></article>
+    </section>
     <div className="section-heading"><div><span>Internet</span><h3>Letzter Speedtest</h3></div></div>
     {!mySpeed?.configured ? <article className="card empty-state"><Gauge size={32}/><h3>MySpeed nicht eingerichtet</h3><p>Trage die Adresse mit <code>MYSPEED_URL</code> in der .env-Datei ein.</p></article> :
       mySpeed.error ? <div className="error">{mySpeed.error}</div> :
@@ -131,17 +143,5 @@ export function Dashboard() {
           </div>;
         })}
       </article>)}</section>}
-    <div className="section-heading"><div><span>Live-Auslastung</span><h3>Proxmox Nodes</h3></div></div>
-    {data.nodes.length === 0 ? <article className="card empty-state"><Server size={32}/><h3>Keine Proxmox Nodes gefunden</h3><p>Richte zuerst eine Verbindung in den Einstellungen ein.</p></article> :
-      <section className="grid node-grid">{data.nodes.map((node) => <article className="card node-usage" key={node.name}>
-        <div className="node-header"><div className="node-title"><Server size={22}/><div><h3>{node.name}</h3><small>Proxmox Node</small></div></div><StatusBadge status={node.status}/></div>
-        <div className="usage-label"><Cpu size={17}/><span>Prozessor</span>{node.cpuCores && <strong className="usage-capacity">{node.cpuCores} Kerne</strong>}</div><Usage label="CPU" value={node.cpu}/>
-        <div className="usage-label"><MemoryStick size={17}/><span>Arbeitsspeicher</span>{node.ramBytes && <strong className="usage-capacity">{formatUsage(node.ramUsedBytes, node.ramBytes)}</strong>}</div><Usage label="RAM" value={node.ram}/>
-        <div className="usage-label"><Boxes size={17}/><span>Lokaler Speicher</span>{node.storageBytes && <strong className="usage-capacity">{formatUsage(node.storageUsedBytes, node.storageBytes)}</strong>}</div><Usage label="Disk" value={node.storage}/>
-      </article>)}</section>}
-    <section className="grid two guest-summary">
-      <article className="card"><h3>Virtuelle Maschinen</h3><strong className="summary-number">{data.vms.filter((vm) => vm.status === 'running').length}</strong><span className="muted"> von {data.vms.length} laufen</span></article>
-      <article className="card"><h3>LXC-Container</h3><strong className="summary-number">{data.lxcs.filter((lxc) => lxc.status === 'running').length}</strong><span className="muted"> von {data.lxcs.length} laufen</span></article>
-    </section>
   </>;
 }
