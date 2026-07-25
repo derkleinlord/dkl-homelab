@@ -67,6 +67,19 @@ export function Synology() {
           </div>) : <p className="muted">Keine Volumes gemeldet.</p>}
         </article>
       </div>
+      <article className="card"><h3><HardDrive size={19}/> Festplattenzustand und SMART</h3>
+        {nas.disks.length === 0 ? <p className="muted">Keine Festplattendaten gemeldet.</p> :
+          <div className="disk-grid">{nas.disks.map((disk) => <div className={`disk-card ${disk.warning ? 'disk-warning' : ''}`} key={disk.id}>
+            <div className="row"><strong>{disk.name}</strong><span className={`status ${disk.warning ? 'warning' : 'online'}`}>{disk.warning ? 'Warnung' : 'Normal'}</span></div>
+            {disk.model && <div className="muted">{disk.model}</div>}
+            <dl className="node-hardware">
+              {disk.size !== undefined && <><dt>Kapazität</dt><dd>{bytes(disk.size)}</dd></>}
+              <dt>Zustand</dt><dd>{disk.health}</dd>
+              <dt>SMART</dt><dd>{disk.smartStatus}</dd>
+              {disk.temperature !== undefined && <><dt>Temperatur</dt><dd>{disk.temperature} °C</dd></>}
+            </dl>
+          </div>)}</div>}
+      </article>
     </div>)}
   </section>;
 }

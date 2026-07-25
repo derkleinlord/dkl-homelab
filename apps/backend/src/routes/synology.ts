@@ -65,6 +65,10 @@ const numberValue = (...values: unknown[]) => {
   return value === undefined ? 0 : Number(value);
 };
 const percentage = (used: number, total: number) => total > 0 ? Math.round((used / total) * 1000) / 10 : 0;
+const healthyStatus = (value: unknown) => {
+  const status = String(value ?? '').toLowerCase();
+  return !status || ['normal', 'healthy', 'good', 'passed', 'pass', 'no_error', '1'].includes(status);
+};
 
 export async function synologyRoutes(app: FastifyInstance) {
   app.get('/synology/connections', { preHandler: requireAuth('admin') }, async () => {
@@ -115,6 +119,20 @@ export async function synologyRoutes(app: FastifyInstance) {
           const pools = (storage.storagePools ?? storage.storage_pools ?? storage.pools ?? []).map((pool: any) => ({
             name: pool.display_name ?? pool.name ?? pool.id ?? 'Speicherpool', status: pool.status ?? 'unknown'
           }));
+          const disks = (storage.disks ?? storage.disk ?? []).map((disk: any) => {
+            const health = String(disk.status ?? disk.health ?? disk.disk_status ?? 'unknown');
+            const smartStatus = String(disk.smart_status ?? disk.smartStatus ?? disk.smart?.status ?? 'unknown');
+            return {
+              id: String(disk.id ?? disk.disk_id ?? disk.name ?? 'disk'),
+              name: String(disk.name ?? disk.disk_name ?? disk.id ?? 'Festplatte'),
+              model: String(disk.model ?? disk.model_name ?? ''),
+              size: numberValue(disk.size?.total, disk.size_total, disk.total_size, disk.capacity, disk.size) || undefined,
+              health,
+              smartStatus,
+              temperature: numberValue(disk.temp, disk.temperature) || undefined,
+              warning: !healthyStatus(health) || !healthyStatus(smartStatus)
+            };
+          });
           return {
             id: connection.id, name: connection.name, status: 'online' as const, model: String(info.model ?? ''),
             dsmVersion: String(info.version_string ?? info.firmware_ver ?? ''), dsmUrl: connection.apiUrl,
@@ -122,11 +140,11 @@ export async function synologyRoutes(app: FastifyInstance) {
             ram: numberValue(memory.real_usage, memory.usage, percentage(numberValue(memory.used), numberValue(memory.total))),
             networkIn: networkItems.reduce((sum, item) => sum + numberValue(item.rx, item.receive, item.down), 0),
             networkOut: networkItems.reduce((sum, item) => sum + numberValue(item.tx, item.transmit, item.up), 0),
-            pools, volumes
+            pools, volumes, disks
           };
         });
       } catch (error) {
-        return { id: connection.id, name: connection.name, status: 'offline' as const, dsmUrl: connection.apiUrl, error: error instanceof Error ? error.message : 'Verbindung fehlgeschlagen.', cpu: 0, ram: 0, networkIn: 0, networkOut: 0, pools: [], volumes: [] };
+        return { id: connection.id, name: connection.name, status: 'offline' as const, dsmUrl: connection.apiUrl, error: error instanceof Error ? error.message : 'Verbindung fehlgeschlagen.', cpu: 0, ram: 0, networkIn: 0, networkOut: 0, pools: [], volumes: [], disks: [] };
       }
     }));
     return { systems };

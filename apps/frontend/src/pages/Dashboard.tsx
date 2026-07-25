@@ -120,6 +120,8 @@ export function Dashboard() {
       <section className="grid node-grid">{synologySystems.map((nas) => <article className="card node-usage" key={nas.id}>
         <div className="node-header"><div className="node-title"><HardDrive size={22}/><div><h3>{nas.name}</h3><small>{nas.model || 'Synology NAS'}</small></div></div><StatusBadge status={nas.status}/></div>
         {nas.error && <div className="error">{nas.error}</div>}
+        {nas.disks.some((disk) => disk.warning) &&
+          <div className="danger"><strong>SMART-Warnung:</strong> {nas.disks.filter((disk) => disk.warning).map((disk) => disk.name).join(', ')}</div>}
         {nas.volumes.length === 0 ? <p className="muted">Keine Volumes gemeldet.</p> : nas.volumes.map((volume) => {
           const usedPercent = volume.total > 0 ? Math.round((volume.used / volume.total) * 1000) / 10 : 0;
           return <div className="dashboard-volume" key={volume.name}>

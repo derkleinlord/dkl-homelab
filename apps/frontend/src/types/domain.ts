@@ -10,4 +10,5 @@ export interface SynologySystem {
   cpu: number; ram: number; networkIn: number; networkOut: number;
   pools: { name: string; status: string }[];
   volumes: { name: string; status: string; total: number; used: number; free: number }[];
+  disks: { id: string; name: string; model: string; size?: number; health: string; smartStatus: string; temperature?: number; warning: boolean }[];
 }
