@@ -8,6 +8,8 @@ import { initializeDatabase } from './db/database.js';
 import { authRoutes } from './routes/auth.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { proxmoxRoutes } from './routes/proxmox.js';
+import { synologyRoutes } from './routes/synology.js';
+import { mySpeedRoutes } from './routes/myspeed.js';
 
 const app = Fastify({ logger: true });
 await initializeDatabase();
@@ -17,6 +19,8 @@ await app.register(websocket);
 await app.register(authRoutes, { prefix: '/api' });
 await app.register(dashboardRoutes, { prefix: '/api' });
 await app.register(proxmoxRoutes, { prefix: '/api' });
+await app.register(synologyRoutes, { prefix: '/api' });
+await app.register(mySpeedRoutes, { prefix: '/api' });
 
 app.setErrorHandler((error: FastifyError, _request, reply) => {
   app.log.error(error);

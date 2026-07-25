@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
-import type { ProxmoxConnection, User } from '../types/domain';
+import type { ProxmoxConnection, SynologyConnection, User } from '../types/domain';
 
 const initialForm = { name: '', apiUrl: '', username: '', tokenId: '', tokenSecret: '', consolePassword: '' };
 
 export function SettingsPage({ user, onChanged }: { user: User; onChanged: () => void }) {
+  const [tab, setTab] = useState<'proxmox' | 'synology'>('proxmox');
   const [connections, setConnections] = useState<ProxmoxConnection[]>([]);
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState<string>();
@@ -48,7 +49,12 @@ export function SettingsPage({ user, onChanged }: { user: User; onChanged: () =>
   }
 
   if (user.role !== 'admin' && user.role !== 'owner') return <><header className="top"><div><span>System</span><h2>Einstellungen</h2></div></header><div className="error">Nur Administratoren können Verbindungen verwalten.</div></>;
-  return <><header className="top"><div><span>System</span><h2>Einstellungen</h2></div></header><section className="grid two">
+  return <><header className="top"><div><span>System</span><h2>Einstellungen</h2></div></header>
+    <div className="settings-tabs">
+      <button className={tab === 'proxmox' ? 'active' : 'ghost'} onClick={() => setTab('proxmox')}>Proxmox</button>
+      <button className={tab === 'synology' ? 'active' : 'ghost'} onClick={() => setTab('synology')}>Synology</button>
+    </div>
+    {tab === 'synology' ? <SynologySettings onChanged={onChanged}/> : <section className="grid two">
     <article className="card"><h3>Proxmox-Verbindungen</h3>
       {connections.length === 0 ? <p className="muted">Noch kein Proxmox-Server eingerichtet.</p> :
         connections.map((connection) => <div className="connection" key={connection.id}>
@@ -66,5 +72,65 @@ export function SettingsPage({ user, onChanged }: { user: User; onChanged: () =>
       {error && <div className="error">{error}</div>}{notice && <div className="notice">{notice}</div>}
       <div className="actions"><button>{editingId ? 'Änderungen speichern' : 'Verbindung speichern'}</button>{editingId && <button type="button" className="ghost" onClick={cancelEdit}>Abbrechen</button>}</div>
     </form>
-  </section></>;
+  </section>}</>;
+}
+
+const initialSynologyForm = { name: '', apiUrl: '', username: '', password: '' };
+
+function SynologySettings({ onChanged }: { onChanged: () => void }) {
+  const [connections, setConnections] = useState<SynologyConnection[]>([]);
+  const [form, setForm] = useState(initialSynologyForm);
+  const [editingId, setEditingId] = useState<string>();
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  async function load() {
+    try {
+      const result = await api<{ connections: SynologyConnection[] }>('/synology/connections');
+      setConnections(result.connections);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Synology-Einstellungen konnten nicht geladen werden.'); }
+  }
+  useEffect(() => { void load(); }, []);
+
+  function edit(connection: SynologyConnection) {
+    setEditingId(connection.id);
+    setForm({ name: connection.name, apiUrl: connection.apiUrl, username: connection.username, password: '' });
+    setError(''); setNotice('');
+  }
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault(); setError(''); setNotice('');
+    try {
+      if (editingId) {
+        await api(`/synology/connections/${editingId}`, { method: 'PUT', body: JSON.stringify({ ...form, password: form.password || undefined }) });
+        setNotice('Synology-Verbindung wurde aktualisiert.');
+      } else {
+        await api('/synology/connections', { method: 'POST', body: JSON.stringify(form) });
+        setNotice('Synology-Verbindung wurde gespeichert.');
+      }
+      setEditingId(undefined); setForm(initialSynologyForm);
+      await load(); onChanged();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.'); }
+  }
+
+  return <section className="grid two">
+    <article className="card"><h3>Synology-Verbindungen</h3>
+      {connections.length === 0 ? <p className="muted">Noch kein Synology NAS eingerichtet.</p> :
+        connections.map((connection) => <div className="connection" key={connection.id}>
+          <strong>{connection.name}</strong><span>{connection.apiUrl}</span><small>{connection.username}</small>
+          <div><button type="button" className="ghost" onClick={() => edit(connection)}>Bearbeiten</button></div>
+        </div>)}
+    </article>
+    <form className="card" onSubmit={submit}><h3>{editingId ? 'Synology bearbeiten' : 'Synology hinzufügen'}</h3>
+      <label>Name<input required minLength={2} value={form.name} onChange={(e) => setForm({...form, name: e.target.value})}/></label>
+      <label>DSM-Adresse<input required type="url" placeholder="https://nas.example:5001" value={form.apiUrl} onChange={(e) => setForm({...form, apiUrl: e.target.value})}/></label>
+      <label>DSM-Benutzer<input required value={form.username} onChange={(e) => setForm({...form, username: e.target.value})}/></label>
+      <label>DSM-Passwort {editingId && <small className="muted">(leer lassen, um es beizubehalten)</small>}<input required={!editingId} type="password" value={form.password} onChange={(e) => setForm({...form, password: e.target.value})}/></label>
+      <p className="muted">Empfohlen: ein eigenes DSM-Konto mit ausschließlich lesenden Berechtigungen.</p>
+      {error && <div className="error">{error}</div>}{notice && <div className="notice">{notice}</div>}
+      <div className="actions"><button>{editingId ? 'Änderungen speichern' : 'Verbindung speichern'}</button>
+        {editingId && <button type="button" className="ghost" onClick={() => { setEditingId(undefined); setForm(initialSynologyForm); }}>Abbrechen</button>}
+      </div>
+    </form>
+  </section>;
 }

@@ -48,6 +48,26 @@ export const tables: Record<string, TableDefinition> = {
       created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
     }
   },
+  synology_connections: {
+    create: `
+      CREATE TABLE IF NOT EXISTS synology_connections (
+        id VARCHAR(36) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        api_url TEXT NOT NULL,
+        username VARCHAR(255) NOT NULL,
+        encrypted_password TEXT NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `,
+    columns: {
+      id: 'VARCHAR(36) NOT NULL',
+      name: 'VARCHAR(255) NOT NULL',
+      api_url: 'TEXT NOT NULL',
+      username: 'VARCHAR(255) NOT NULL',
+      encrypted_password: 'TEXT NOT NULL',
+      created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
+    }
+  },
   activity_logs: {
     create: `
       CREATE TABLE IF NOT EXISTS activity_logs (

@@ -16,7 +16,9 @@ const envSchema = z.object({
   DB_CONNECTION_LIMIT: z.coerce.number().int().positive().default(10),
   SESSION_SECRET: z.string().min(32).default('dev-session-secret-change-before-production'),
   TOKEN_ENCRYPTION_KEY: z.string().optional(),
-  FRONTEND_ORIGIN: z.string().url().default('http://localhost:5173')
+  FRONTEND_ORIGIN: z.string().url().default('http://localhost:5173'),
+  MYSPEED_URL: z.preprocess((value) => value === '' ? undefined : value, z.string().url().optional()),
+  MYSPEED_PASSWORD: z.string().optional()
 });
 
 export const env = envSchema.parse(process.env);

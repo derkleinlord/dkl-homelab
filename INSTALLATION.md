@@ -131,6 +131,11 @@ Anschließend `.env` bearbeiten:
 PORT=4000
 FRONTEND_ORIGIN=http://localhost:5173
 
+# Optional: letzter MySpeed-Test direkt im Dashboard
+MYSPEED_URL=http://192.168.1.50:5216
+# Nur setzen, wenn MySpeed passwortgeschützt ist
+MYSPEED_PASSWORD=
+
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=dkl_homelab

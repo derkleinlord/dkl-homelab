@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { Home, Settings, Shield } from 'lucide-react';
+import { HardDrive, Home, Settings, Shield } from 'lucide-react';
 
-export type View = 'dashboard' | 'proxmox' | 'settings';
+export type View = 'dashboard' | 'proxmox' | 'synology' | 'settings';
 
 const nav: readonly [View, string, string, typeof Home][] = [
   ['dashboard', '/', 'Übersicht', Home],
   ['proxmox', '/proxmox', 'Proxmox', Shield],
+  ['synology', '/synology', 'Synology', HardDrive],
   ['settings', '/settings', 'Einstellungen', Settings]
 ];
 

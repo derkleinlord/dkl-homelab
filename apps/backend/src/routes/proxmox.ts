@@ -15,7 +15,7 @@ const actionSchema = z.object({ node: z.string(), type: z.enum(['vm', 'lxc']), i
 const nodeActionSchema = z.object({ node: z.string(), action: z.literal('reboot') });
 const consoleSchema = z.object({ node: z.string(), type: z.enum(['node', 'qemu', 'lxc']), id: z.number().optional() }).refine((value) => value.type === 'node' || value.id !== undefined);
 type ConnectionRow = RowDataPacket & { name: string; apiUrl: string; username: string; tokenId: string; encryptedToken: string; encryptedConsolePassword?: string | null };
-type ClusterResource = { type: string; node?: string; name?: string; vmid?: number; status?: string; cpu?: number; mem?: number; maxmem?: number; disk?: number; maxdisk?: number };
+type ClusterResource = { type: string; node?: string; name?: string; vmid?: number; status?: string; cpu?: number; maxcpu?: number; mem?: number; maxmem?: number; disk?: number; maxdisk?: number };
 type ClusterStatus = { type: string; name?: string; ip?: string };
 type NodeStatus = {
   cpuinfo?: { model?: string; cpus?: number; cores?: number };
@@ -23,7 +23,7 @@ type NodeStatus = {
 };
 type QemuInterface = { name?: string; 'ip-addresses'?: { 'ip-address'?: string }[] };
 type LxcInterface = { name?: string; inet?: string; inet6?: string };
-type GuestResource = { id: number; name: string; node: string; status: 'running' | 'stopped'; cpu: number; ram: number; ips: string[]; consoleUrl: string };
+type GuestResource = { id: number; name: string; node: string; status: 'running' | 'stopped'; cpu: number; cpuCores?: number; ram: number; ramUsedBytes?: number; ramBytes?: number; ips: string[]; consoleUrl: string };
 type ConsoleSession = { userId: string; upstreamUrl: string; cookie: string; user: string; ticket: string; terminal: boolean; expiresAt: number };
 const consoleSessions = new Map<string, ConsoleSession>();
 
@@ -151,7 +151,7 @@ export async function proxmoxRoutes(app: FastifyInstance) {
           } else if ((resource.type === 'qemu' || resource.type === 'lxc') && resource.vmid !== undefined) {
             const name = resource.name || `${resource.type}-${resource.vmid}`;
             const node = resource.node ?? connection.name;
-            const item: GuestResource = { id: resource.vmid, name, node, status: resource.status === 'running' ? 'running' : 'stopped', cpu: percent(resource.cpu), ram: memoryPercent(resource.mem, resource.maxmem), ips: [], consoleUrl: proxmoxConsoleUrl(connection, resource.type, node, resource.vmid, name) };
+            const item: GuestResource = { id: resource.vmid, name, node, status: resource.status === 'running' ? 'running' : 'stopped', cpu: percent(resource.cpu), cpuCores: resource.maxcpu, ram: memoryPercent(resource.mem, resource.maxmem), ramUsedBytes: resource.mem, ramBytes: resource.maxmem, ips: [], consoleUrl: proxmoxConsoleUrl(connection, resource.type, node, resource.vmid, name) };
             (resource.type === 'qemu' ? vms : lxcs).push(item);
             connectionGuests.push({ type: resource.type, guest: item });
           }
