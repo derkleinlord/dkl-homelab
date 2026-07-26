@@ -5,14 +5,16 @@ import { Login } from './pages/Login';
 import { Proxmox } from './pages/Proxmox';
 import { SettingsPage } from './pages/Settings';
 import { Synology } from './pages/Synology';
+import { Servers } from './pages/Servers';
 import { api } from './services/api';
 import type { User } from './types/domain';
 
-const paths: Record<View, string> = { dashboard: '/', proxmox: '/proxmox', synology: '/synology', settings: '/settings' };
+const paths: Record<View, string> = { dashboard: '/', proxmox: '/proxmox', synology: '/synology', servers: '/servers', settings: '/settings' };
 function viewFromPath(): View {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/proxmox') return 'proxmox';
   if (path === '/synology') return 'synology';
+  if (path === '/servers') return 'servers';
   if (path === '/settings') return 'settings';
   return 'dashboard';
 }
@@ -42,6 +44,8 @@ export function App() {
       ? <Proxmox key={dataVersion}/>
       : view === 'synology'
         ? <Synology key={dataVersion}/>
-        : <SettingsPage user={user} onChanged={() => setDataVersion((value) => value + 1)}/>;
+        : view === 'servers'
+          ? <Servers user={user} key={dataVersion}/>
+          : <SettingsPage user={user} onChanged={() => setDataVersion((value) => value + 1)}/>;
   return <Layout view={view} onNavigate={navigate}>{content}</Layout>;
 }

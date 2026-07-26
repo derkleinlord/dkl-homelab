@@ -38,3 +38,5 @@ Danach sind die Anwendungen standardmäßig unter folgenden Adressen erreichbar:
 - Dashboard mit klar gekennzeichneten Mockdaten
 - Proxmox-Verbindungsverwaltung mit verschlüsselter Token-Speicherung
 - Proxmox-VM-/LXC-Übersicht und Start/Stop/Neustart als Mock-Aktion
+- Verwaltung externer SSH-Server mit verschlüsseltem Passwort oder Private Key
+- SSH-Webterminal und SFTP-Dateimanager mit Upload/Download bis 10 MB

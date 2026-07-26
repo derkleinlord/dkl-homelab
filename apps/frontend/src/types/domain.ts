@@ -5,6 +5,13 @@ export interface DashboardData { cards: Record<string, number>; resources: { cpu
 export interface ProxmoxResource { id: number; name: string; node: string; status: Status; cpu: number; cpuCores?: number; ram: number; ramUsedBytes?: number; ramBytes?: number; ips: string[]; consoleUrl: string; }
 export interface ProxmoxConnection { id: string; name: string; apiUrl: string; username: string; tokenId: string; hasConsolePassword: boolean; createdAt: string; }
 export interface SynologyConnection { id: string; name: string; apiUrl: string; username: string; createdAt: string; }
+export interface SshServer {
+  id: string; name: string; host: string; port: number; username: string; authType: 'password' | 'key';
+  hasPassword: boolean; hasPrivateKey: boolean; createdAt: string;
+}
+export interface SftpEntry {
+  name: string; path: string; type: 'directory' | 'file' | 'link'; size: number; modifiedAt: string; permissions: string;
+}
 export interface SynologySystem {
   id: string; name: string; status: 'online' | 'offline'; model?: string; dsmVersion?: string; dsmUrl: string; error?: string;
   cpu: number; ram: number; networkIn: number; networkOut: number;

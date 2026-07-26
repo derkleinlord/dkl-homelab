@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { request as httpsRequest } from 'node:https';
 import type { FastifyInstance } from 'fastify';
 import type { RowDataPacket } from 'mysql2';
-import WebSocket from 'ws';
+import WebSocket, { type RawData } from 'ws';
 import { z } from 'zod';
 import { getDb } from '../db/database.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -346,14 +346,47 @@ export async function proxmoxRoutes(app: FastifyInstance) {
       return;
     }
     const upstream = new WebSocket(session.upstreamUrl, 'binary', { rejectUnauthorized: false, headers: { Cookie: session.cookie } });
+    const pendingMessages: Array<{ data: RawData; binary: boolean }> = [];
+    let pendingBytes = 0;
+    let upstreamReady = !session.terminal;
+    const flushPendingMessages = () => {
+      for (const message of pendingMessages) upstream.send(message.data, { binary: message.binary });
+      pendingMessages.length = 0;
+      pendingBytes = 0;
+    };
     upstream.on('open', () => {
-      if (session.terminal) upstream.send(`${session.user}:${session.ticket}\n`);
+      if (session.terminal) {
+        upstream.send(`${session.user}:${session.ticket}\n`);
+      } else {
+        flushPendingMessages();
+      }
     });
     upstream.on('message', (data, binary) => {
+      if (!upstreamReady) {
+        const handshake = Array.isArray(data)
+          ? Buffer.concat(data).toString()
+          : data instanceof ArrayBuffer
+            ? Buffer.from(new Uint8Array(data)).toString()
+            : data.toString();
+        if (handshake.trim() === 'OK') {
+          upstreamReady = true;
+          flushPendingMessages();
+          return;
+        }
+      }
       if (socket.readyState === WebSocket.OPEN) socket.send(data, { binary });
     });
     socket.on('message', (data, binary) => {
-      if (upstream.readyState === WebSocket.OPEN) upstream.send(data, { binary });
+      if (upstream.readyState === WebSocket.OPEN && upstreamReady) {
+        upstream.send(data, { binary });
+      } else {
+        const messageBytes = Array.isArray(data)
+          ? data.reduce((total, part) => total + part.byteLength, 0)
+          : data.byteLength;
+        if (upstream.readyState === WebSocket.CLOSING || upstream.readyState === WebSocket.CLOSED || pendingBytes + messageBytes > 1024 * 1024) return;
+        pendingMessages.push({ data, binary });
+        pendingBytes += messageBytes;
+      }
     });
     upstream.on('close', (code, reason) => socket.close(code || 1000, reason.toString()));
     upstream.on('error', () => socket.close(1011, 'Proxmox-Konsole konnte nicht verbunden werden.'));

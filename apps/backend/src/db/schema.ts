@@ -68,6 +68,34 @@ export const tables: Record<string, TableDefinition> = {
       created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
     }
   },
+  ssh_servers: {
+    create: `
+      CREATE TABLE IF NOT EXISTS ssh_servers (
+        id VARCHAR(36) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        host VARCHAR(255) NOT NULL,
+        port INT UNSIGNED NOT NULL DEFAULT 22,
+        username VARCHAR(255) NOT NULL,
+        auth_type ENUM('password', 'key') NOT NULL,
+        encrypted_password TEXT NULL,
+        encrypted_private_key MEDIUMTEXT NULL,
+        encrypted_passphrase TEXT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `,
+    columns: {
+      id: 'VARCHAR(36) NOT NULL',
+      name: 'VARCHAR(255) NOT NULL',
+      host: 'VARCHAR(255) NOT NULL',
+      port: 'INT UNSIGNED NOT NULL DEFAULT 22',
+      username: 'VARCHAR(255) NOT NULL',
+      auth_type: "ENUM('password', 'key') NOT NULL",
+      encrypted_password: 'TEXT NULL',
+      encrypted_private_key: 'MEDIUMTEXT NULL',
+      encrypted_passphrase: 'TEXT NULL',
+      created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
+    }
+  },
   activity_logs: {
     create: `
       CREATE TABLE IF NOT EXISTS activity_logs (

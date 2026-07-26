@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import type { ProxmoxConnection, SynologyConnection, User } from '../types/domain';
+import { ServerSettings } from '../components/ServerSettings';
 
 const initialForm = { name: '', apiUrl: '', username: '', tokenId: '', tokenSecret: '', consolePassword: '' };
 
 export function SettingsPage({ user, onChanged }: { user: User; onChanged: () => void }) {
-  const [tab, setTab] = useState<'proxmox' | 'synology'>('proxmox');
+  const [tab, setTab] = useState<'proxmox' | 'synology' | 'servers'>('proxmox');
   const [connections, setConnections] = useState<ProxmoxConnection[]>([]);
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState<string>();
@@ -53,8 +54,9 @@ export function SettingsPage({ user, onChanged }: { user: User; onChanged: () =>
     <div className="settings-tabs">
       <button className={tab === 'proxmox' ? 'active' : 'ghost'} onClick={() => setTab('proxmox')}>Proxmox</button>
       <button className={tab === 'synology' ? 'active' : 'ghost'} onClick={() => setTab('synology')}>Synology</button>
+      <button className={tab === 'servers' ? 'active' : 'ghost'} onClick={() => setTab('servers')}>Server</button>
     </div>
-    {tab === 'synology' ? <SynologySettings onChanged={onChanged}/> : <section className="grid two">
+    {tab === 'servers' ? <ServerSettings onChanged={onChanged}/> : tab === 'synology' ? <SynologySettings onChanged={onChanged}/> : <section className="grid two">
     <article className="card"><h3>Proxmox-Verbindungen</h3>
       {connections.length === 0 ? <p className="muted">Noch kein Proxmox-Server eingerichtet.</p> :
         connections.map((connection) => <div className="connection" key={connection.id}>

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Boxes, Cpu, Download, Gauge, HardDrive, MemoryStick, Server, Upload } from 'lucide-react';
-import { MetricCard } from '../components/MetricCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { api } from '../services/api';
 import type { ProxmoxResource, SynologySystem } from '../types/domain';
@@ -94,18 +93,11 @@ export function Dashboard() {
 
   if (error && !data) return <div className="error">{error}</div>;
   if (!data) return <p>Lade Proxmox-Daten…</p>;
-  const runningGuests = [...data.vms, ...data.lxcs].filter((guest) => guest.status === 'running').length;
 
   return <><header className="top"><div><span>Übersicht</span><h2>Homelab Dashboard</h2></div></header>
     {error && <div className="error">{error}</div>}
     {synologyError && <div className="error">{synologyError}</div>}
     {data.errors.map((item) => <div className="error" key={item.connection}><strong>{item.connection}:</strong> {item.message}</div>)}
-    <section className="grid metrics">
-      <MetricCard title="Proxmox Nodes" value={data.nodes.length}/>
-      <MetricCard title="Virtuelle Maschinen" value={data.vms.length}/>
-      <MetricCard title="LXC-Container" value={data.lxcs.length}/>
-      <MetricCard title="Aktive VMs & LXCs" value={runningGuests}/>
-    </section>
     <div className="section-heading"><div><span>Live-Auslastung</span><h3>Proxmox Nodes</h3></div></div>
     {data.nodes.length === 0 ? <article className="card empty-state"><Server size={32}/><h3>Keine Proxmox Nodes gefunden</h3><p>Richte zuerst eine Verbindung in den Einstellungen ein.</p></article> :
       <section className="grid node-grid">{data.nodes.map((node) => <article className="card node-usage" key={node.name}>
