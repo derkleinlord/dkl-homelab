@@ -23,7 +23,13 @@ export function ConsoleDialog({ title, url, onClose }: { title: string; url: str
     let socket: WebSocket | undefined;
     let terminal: Terminal | undefined;
     let rfb: any;
+    let pingTimer: number | undefined;
     let cancelled = false;
+    const sendTerminalInput = (data: string) => {
+      if (socket?.readyState !== WebSocket.OPEN) return;
+      const byteLength = new TextEncoder().encode(data).byteLength;
+      socket.send(`0:${byteLength}:${data}`);
+    };
     async function connect() {
       try {
         const session = await api<{ websocketPath: string; mode: 'terminal' | 'vnc'; vncPassword?: string }>('/proxmox/console-sessions', { method: 'POST', body: JSON.stringify({ node: target.node, type: target.type, id: target.id }) });
@@ -46,13 +52,14 @@ export function ConsoleDialog({ title, url, onClose }: { title: string; url: str
             fit.fit();
             socket?.send(`1:${terminal!.cols}:${terminal!.rows}:`);
             // Eine LXC-Konsole zeigt den Login-Prompt oft erst nach der ersten Eingabe.
-            socket?.send('\r');
+            sendTerminalInput('\r');
+            pingTimer = window.setInterval(() => socket?.readyState === WebSocket.OPEN && socket.send('2'), 30_000);
             terminal?.focus();
           };
           socket.onmessage = (event) => terminal?.write(typeof event.data === 'string' ? event.data : new Uint8Array(event.data));
           socket.onerror = () => setError('Die Terminal-Verbindung konnte nicht hergestellt werden.');
           socket.onclose = (event) => { if (!event.wasClean) setError(event.reason || 'Die Terminal-Verbindung wurde getrennt.'); };
-          terminal.onData((data) => socket?.readyState === WebSocket.OPEN && socket.send(data));
+          terminal.onData(sendTerminalInput);
           terminal.onResize(({ cols, rows }) => socket?.readyState === WebSocket.OPEN && socket.send(`1:${cols}:${rows}:`));
         }
       } catch (reason) { setError(reason instanceof Error ? reason.message : 'Konsole konnte nicht geöffnet werden.'); }
@@ -61,7 +68,7 @@ export function ConsoleDialog({ title, url, onClose }: { title: string; url: str
     document.body.classList.add('modal-open');
     const closeOnEscape = (event: KeyboardEvent) => event.key === 'Escape' && onCloseRef.current();
     document.addEventListener('keydown', closeOnEscape);
-    return () => { cancelled = true; socket?.close(); terminal?.dispose(); rfb?.disconnect(); document.removeEventListener('keydown', closeOnEscape); document.body.classList.remove('modal-open'); };
+    return () => { cancelled = true; if (pingTimer !== undefined) window.clearInterval(pingTimer); socket?.close(); terminal?.dispose(); rfb?.disconnect(); document.removeEventListener('keydown', closeOnEscape); document.body.classList.remove('modal-open'); };
   }, [target]);
 
   return <div className="console-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>

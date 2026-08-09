@@ -363,14 +363,17 @@ export async function proxmoxRoutes(app: FastifyInstance) {
     });
     upstream.on('message', (data, binary) => {
       if (!upstreamReady) {
-        const handshake = Array.isArray(data)
-          ? Buffer.concat(data).toString()
+        const handshakeData = Array.isArray(data)
+          ? Buffer.concat(data)
           : data instanceof ArrayBuffer
-            ? Buffer.from(new Uint8Array(data)).toString()
-            : data.toString();
-        if (handshake.trim() === 'OK') {
+            ? Buffer.from(new Uint8Array(data))
+            : data;
+        if (handshakeData.subarray(0, 2).toString() === 'OK') {
           upstreamReady = true;
           flushPendingMessages();
+          const terminalData = handshakeData.subarray(2).toString().replace(/^\r?\n/, '');
+          if (!terminalData) return;
+          if (socket.readyState === WebSocket.OPEN) socket.send(terminalData);
           return;
         }
       }
