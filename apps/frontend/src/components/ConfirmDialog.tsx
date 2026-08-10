@@ -32,7 +32,7 @@ export function ConfirmDialog({
     if (event.target === event.currentTarget) onCancel();
   }}>
     <section className="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
-      <button type="button" className="modal-close" aria-label="Dialog schließen" onClick={onCancel}><X size={18}/></button>
+      <button type="button" className="modal-close" title="Dialog schließen" aria-label="Dialog schließen" onClick={onCancel}><X size={20}/></button>
       <div className={danger ? 'dialog-icon danger-icon' : 'dialog-icon'}><TriangleAlert size={24}/></div>
       <div>
         <h3 id="confirm-title">{title}</h3>

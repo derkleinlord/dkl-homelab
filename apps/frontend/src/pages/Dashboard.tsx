@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Boxes, Cpu, Download, Gauge, HardDrive, MemoryStick, Server, Upload } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
 import { api } from '../services/api';
+import { useResponsiveRefresh } from '../hooks/useResponsiveRefresh';
 import type { ProxmoxResource, SynologySystem } from '../types/domain';
 
 type ProxmoxDashboardData = {
@@ -76,20 +77,7 @@ export function Dashboard() {
     }
   }
 
-  useEffect(() => {
-    void load();
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void load();
-    }, 1_000);
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === 'visible') void load();
-    };
-    document.addEventListener('visibilitychange', refreshWhenVisible);
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', refreshWhenVisible);
-    };
-  }, []);
+  useResponsiveRefresh(load);
 
   if (error && !data) return <div className="error">{error}</div>;
   if (!data) return <p>Lade Proxmox-Daten…</p>;

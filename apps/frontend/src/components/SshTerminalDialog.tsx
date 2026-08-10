@@ -32,13 +32,18 @@ export function SshTerminalDialog({ server, onClose }: { server: SshServer; onCl
       } catch (reason) { setError(reason instanceof Error ? reason.message : 'Terminal konnte nicht geöffnet werden.'); }
     }
     void connect();
-    const resize = () => fit.fit(); window.addEventListener('resize', resize);
+    document.body.classList.add('modal-open');
+    const resize = () => window.requestAnimationFrame(() => fit.fit());
+    const resizeObserver = new ResizeObserver(resize);
+    if (container.current) resizeObserver.observe(container.current);
+    window.addEventListener('resize', resize);
+    window.visualViewport?.addEventListener('resize', resize);
     const escape = (event: KeyboardEvent) => event.key === 'Escape' && onClose(); document.addEventListener('keydown', escape);
-    return () => { cancelled = true; socket?.close(); terminal.dispose(); window.removeEventListener('resize', resize); document.removeEventListener('keydown', escape); };
+    return () => { cancelled = true; socket?.close(); terminal.dispose(); resizeObserver.disconnect(); window.removeEventListener('resize', resize); window.visualViewport?.removeEventListener('resize', resize); document.removeEventListener('keydown', escape); document.body.classList.remove('modal-open'); };
   }, [server, onClose]);
   return <div className="console-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <section className="console-dialog" role="dialog" aria-modal="true">
-      <header className="console-header"><div><span>SSH-Terminal</span><strong>{server.name} · {server.username}@{server.host}</strong></div><button onClick={onClose} aria-label="Schließen"><X size={20}/></button></header>
+    <section className="console-dialog" role="dialog" aria-modal="true" aria-label={`SSH-Terminal ${server.name}`}>
+      <header className="console-header"><div><span>SSH-Terminal</span><strong>{server.name} · {server.username}@{server.host}</strong></div><button type="button" title="Terminal schließen" aria-label="Terminal schließen" onClick={onClose}><X size={22}/></button></header>
       {error && <div className="console-error">{error}</div>}<div ref={container} className="console-surface"/>
     </section>
   </div>;

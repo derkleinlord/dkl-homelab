@@ -98,21 +98,27 @@ export function Servers({ user }: { user: User }) {
     await api(`/servers/${selected.id}/files`, { method: 'DELETE', body: JSON.stringify({ path: entry.path }) }); await loadFiles();
   }
 
+  const entryActions = (entry: SftpEntry) => <div className="actions file-actions">
+    {entry.type === 'file' && <button type="button" className="ghost icon-button" title="Herunterladen" aria-label={`${entry.name} herunterladen`} onClick={() => void download(entry)}><Download size={18}/></button>}
+    {canOperate && <><button type="button" className="ghost icon-button" title="Umbenennen" aria-label={`${entry.name} umbenennen`} onClick={() => void rename(entry)}><Pencil size={18}/></button><button type="button" className="danger-button icon-button" title="Löschen" aria-label={`${entry.name} löschen`} onClick={() => void removeEntry(entry)}><Trash2 size={18}/></button></>}
+  </div>;
+
   return <><header className="top"><div><span>Remotezugriff</span><h2>Server</h2></div></header>
     {error && <div className="error">{error}</div>}{notice && <div className="notice">{notice}</div>}
     <section className="server-layout">
       <aside className="card server-list"><h3>SSH-Server</h3>
         {servers.length === 0 && <p className="muted">Noch kein externer Server eingerichtet.</p>}
-        {servers.map((server) => <button key={server.id} className={selected?.id === server.id ? 'server-item active' : 'server-item'} onClick={() => setSelected(server)}>
+        {servers.length > 0 && <label className="mobile-server-select">Server auswählen<select value={selected?.id ?? ''} onChange={(event) => setSelected(servers.find((server) => server.id === event.target.value))}>{servers.map((server) => <option value={server.id} key={server.id}>{server.name} · {server.host}</option>)}</select></label>}
+        <div className="desktop-server-list">{servers.map((server) => <button type="button" aria-pressed={selected?.id === server.id} key={server.id} className={selected?.id === server.id ? 'server-item active' : 'server-item'} onClick={() => setSelected(server)}>
           <Server size={20}/><span><strong>{server.name}</strong><small>{server.username}@{server.host}:{server.port}</small></span>
-        </button>)}
+        </button>)}</div>
       </aside>
       <div>
         {selected ? <article className="card"><div className="server-toolbar"><div><h3>{selected.name}</h3><p className="muted">{selected.username}@{selected.host}:{selected.port} · {selected.authType === 'key' ? 'SSH-Key' : 'Passwort'}</p></div>
           <div className="actions"><button onClick={() => void test(selected)}>Testen</button>{canOperate && <button onClick={() => setTerminal(selected)}><TerminalSquare size={17}/> Terminal</button>}
             </div>
         </div></article> : <article className="card empty-state"><Server size={32}/><h3>Kein Server ausgewählt</h3></article>}
-        {selected && <article className="card"><div className="server-toolbar"><div><h3>SFTP-Dateien</h3><code>{currentPath}</code></div>
+        {selected && <article className="card sftp-card"><div className="server-toolbar"><div className="path-heading"><h3>SFTP-Dateien</h3><code title={currentPath}>{currentPath}</code></div>
           <div className="actions"><button className="ghost" disabled={currentPath === '/'} onClick={() => void loadFiles(selected, parentPath(currentPath))}>Nach oben</button>
             {canOperate && <><button className="ghost" onClick={() => void createDirectory()}><FolderPlus size={17}/> Neuer Ordner</button>
               <button onClick={() => uploadRef.current?.click()}><Upload size={17}/> Datei hochladen</button>
@@ -120,12 +126,14 @@ export function Servers({ user }: { user: User }) {
               <input ref={uploadRef} hidden type="file" onChange={(event) => void upload(event.target.files?.[0])}/>
               <input ref={(node) => { folderUploadRef.current = node; node?.setAttribute('webkitdirectory', ''); node?.setAttribute('directory', ''); }} hidden type="file" multiple onChange={(event) => void uploadFolder(event.target.files)}/></>}</div>
         </div>
-        {busy ? <p>Lade …</p> : <div className="file-table"><table><thead><tr><th>Name</th><th>Größe</th><th>Geändert</th><th>Rechte</th><th>Aktionen</th></tr></thead><tbody>
-          {entries.map((entry) => <tr key={entry.path}><td><button className="file-name" onClick={() => entry.type === 'directory' && void loadFiles(selected, entry.path)}>{entry.type === 'directory' ? <Folder size={18}/> : <FileIcon size={18}/>} {entry.name}</button></td>
+        {busy ? <p>Lade …</p> : <div className="file-table"><div className="file-table-desktop"><table><thead><tr><th>Name</th><th>Größe</th><th>Geändert</th><th>Rechte</th><th>Aktionen</th></tr></thead><tbody>
+          {entries.map((entry) => <tr key={entry.path}><td>{entry.type === 'directory' ? <button className="file-name" onClick={() => void loadFiles(selected, entry.path)}><Folder size={18}/> {entry.name}</button> : <span className="file-name"><FileIcon size={18}/> {entry.name}</span>}</td>
             <td>{entry.type === 'file' ? fileSize(entry.size) : '—'}</td><td>{new Date(entry.modifiedAt).toLocaleString('de-DE')}</td><td>{entry.permissions}</td>
-            <td><div className="actions">{entry.type === 'file' && <button className="ghost" title="Herunterladen" onClick={() => void download(entry)}><Download size={16}/></button>}
-              {canOperate && <><button className="ghost" title="Umbenennen" onClick={() => void rename(entry)}><Pencil size={16}/></button><button className="danger-button" title="Löschen" onClick={() => void removeEntry(entry)}><Trash2 size={16}/></button></>}</div></td></tr>)}
-        </tbody></table>{entries.length === 0 && <p className="muted">Dieser Ordner ist leer.</p>}</div>}</article>}
+            <td>{entryActions(entry)}</td></tr>)}
+        </tbody></table></div><div className="file-card-list">{entries.map((entry) => <section className="file-card" key={entry.path}>
+          {entry.type === 'directory' ? <button type="button" className="file-card-name" onClick={() => void loadFiles(selected, entry.path)}><Folder size={24}/><span><strong>{entry.name}</strong><small>Ordner öffnen</small></span></button> : <div className="file-card-name"><FileIcon size={24}/><span><strong>{entry.name}</strong><small>{fileSize(entry.size)}</small></span></div>}
+          <dl><dt>Geändert</dt><dd>{new Date(entry.modifiedAt).toLocaleString('de-DE')}</dd><dt>Rechte</dt><dd>{entry.permissions}</dd></dl>{entryActions(entry)}
+        </section>)}</div>{entries.length === 0 && <p className="muted">Dieser Ordner ist leer.</p>}</div>}</article>}
       </div>
     </section>
     {terminal && <SshTerminalDialog server={terminal} onClose={() => setTerminal(undefined)}/>}

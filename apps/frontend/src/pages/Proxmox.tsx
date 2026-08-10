@@ -3,6 +3,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ConsoleDialog } from '../components/ConsoleDialog';
 import { api } from '../services/api';
+import { useResponsiveRefresh } from '../hooks/useResponsiveRefresh';
 import type { ProxmoxResource } from '../types/domain';
 
 type Resources = {
@@ -34,22 +35,9 @@ export function Proxmox() {
 
   function load() {
     setError('');
-    api<Resources>('/proxmox/resources').then(setResources).catch((err) => setError(err instanceof Error ? err.message : 'Proxmox-Daten konnten nicht geladen werden.'));
+    return api<Resources>('/proxmox/resources').then(setResources).catch((err) => setError(err instanceof Error ? err.message : 'Proxmox-Daten konnten nicht geladen werden.'));
   }
-  useEffect(() => {
-    load();
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') load();
-    }, 5_000);
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === 'visible') load();
-    };
-    document.addEventListener('visibilitychange', refreshWhenVisible);
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', refreshWhenVisible);
-    };
-  }, []);
+  useResponsiveRefresh(load);
   useEffect(() => {
     if (!message) return;
     const timeout = window.setTimeout(() => setMessage(''), 4_000);
@@ -90,7 +78,20 @@ export function Proxmox() {
     }
   }
 
-  const table = (title: string, type: 'vm' | 'lxc', items: ProxmoxResource[] = []) => <article className="card"><h3>{title}</h3><table className="resource-table"><colgroup><col className="col-id"/><col className="col-name"/><col className="col-node"/><col className="col-ip"/><col className="col-status"/><col className="col-cpu"/><col className="col-ram"/><col className="col-actions"/></colgroup><thead><tr><th>ID</th><th>Name</th><th>Node</th><th>IP-Adresse</th><th>Status</th><th>CPU</th><th>RAM</th><th>Aktionen</th></tr></thead><tbody>{items.map((item) => <tr key={`${item.node}-${item.id}`}><td>{item.id}</td><td>{item.name}</td><td>{item.node}</td><td className="guest-ips">{item.ips.length ? item.ips.map((ip) => <span key={ip}>{ip}</span>) : <span className="muted">Nicht verfügbar</span>}</td><td><StatusBadge status={item.status}/></td><td><strong>{item.cpu}%</strong>{item.cpuCores && <small className="resource-allocation">von {item.cpuCores} {item.cpuCores === 1 ? 'Kern' : 'Kernen'}</small>}</td><td><strong>{item.ram}%</strong>{item.ramBytes && <small className="resource-allocation">{formatUsage(item.ramUsedBytes, item.ramBytes)}</small>}</td><td><div className="actions table-actions"><button className="ghost" onClick={() => setConsoleTarget({ title: item.name, url: item.consoleUrl })}>Konsole</button><button onClick={() => action(type, item, 'start')}>Start</button><button onClick={() => action(type, item, 'stop')}>Stop</button><button onClick={() => action(type, item, 'restart')}>Neustart</button></div></td></tr>)}</tbody></table></article>;
+  const resourceActions = (type: 'vm' | 'lxc', item: ProxmoxResource) => <div className="actions resource-actions">
+    <button className="ghost" onClick={() => setConsoleTarget({ title: item.name, url: item.consoleUrl })}>Konsole</button>
+    <button onClick={() => action(type, item, 'start')}>Start</button>
+    <span className="danger-actions"><button className="danger-button" onClick={() => action(type, item, 'stop')}>Stop</button><button className="ghost" onClick={() => action(type, item, 'restart')}>Neustart</button></span>
+  </div>;
+
+  const table = (title: string, type: 'vm' | 'lxc', items: ProxmoxResource[] = []) => <article className="card resource-section"><h3>{title}</h3>
+    <div className="resource-table-wrap"><table className="resource-table"><colgroup><col className="col-id"/><col className="col-name"/><col className="col-node"/><col className="col-ip"/><col className="col-status"/><col className="col-cpu"/><col className="col-ram"/><col className="col-actions"/></colgroup><thead><tr><th>ID</th><th>Name</th><th>Node</th><th>IP-Adresse</th><th>Status</th><th>CPU</th><th>RAM</th><th>Aktionen</th></tr></thead><tbody>{items.map((item) => <tr key={`${item.node}-${item.id}`}><td>{item.id}</td><td>{item.name}</td><td>{item.node}</td><td className="guest-ips">{item.ips.length ? item.ips.map((ip) => <span key={ip}>{ip}</span>) : <span className="muted">Nicht verfügbar</span>}</td><td><StatusBadge status={item.status}/></td><td><strong>{item.cpu}%</strong>{item.cpuCores && <small className="resource-allocation">von {item.cpuCores} {item.cpuCores === 1 ? 'Kern' : 'Kernen'}</small>}</td><td><strong>{item.ram}%</strong>{item.ramBytes && <small className="resource-allocation">{formatUsage(item.ramUsedBytes, item.ramBytes)}</small>}</td><td>{resourceActions(type, item)}</td></tr>)}</tbody></table></div>
+    <div className="resource-card-list">{items.map((item) => <section className="resource-card" key={`${item.node}-${item.id}`}>
+      <header><div><strong>{item.name}</strong><small>#{item.id} · {item.node}</small></div><StatusBadge status={item.status}/></header>
+      <dl><dt>IP-Adresse</dt><dd className="guest-ips">{item.ips.length ? item.ips.map((ip) => <span key={ip}>{ip}</span>) : 'Nicht verfügbar'}</dd><dt>CPU</dt><dd>{item.cpu}%{item.cpuCores ? ` · ${item.cpuCores} ${item.cpuCores === 1 ? 'Kern' : 'Kerne'}` : ''}</dd><dt>RAM</dt><dd>{item.ram}%{item.ramBytes ? ` · ${formatUsage(item.ramUsedBytes, item.ramBytes)}` : ''}</dd></dl>
+      {resourceActions(type, item)}
+    </section>)}</div>
+  </article>;
 
   return <section><header className="top"><div><span>Proxmox</span><h2>VM- und LXC-Übersicht</h2></div></header>
     {message && <p className="notice">{message}</p>}{error && <p className="error">{error}</p>}

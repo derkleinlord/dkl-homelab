@@ -324,3 +324,576 @@ body.modal-open {
   color: #fecaca;
   background: #7f1d1d;
 }
+
+/* Responsive application shell and shared interaction states */
+html,
+body,
+#root {
+  min-width: 0;
+  min-height: 100%;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.app-content,
+.card,
+.grid > *,
+.server-layout > *,
+.server-toolbar > *,
+.node-title > div,
+.path-heading {
+  min-width: 0;
+}
+
+.app-content {
+  overflow-wrap: anywhere;
+}
+
+.resource-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.resource-card-list,
+.file-card-list,
+.mobile-server-select {
+  display: none;
+}
+
+.resource-actions,
+.danger-actions {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+.danger-actions {
+  margin-left: .25rem;
+  padding-left: .75rem;
+  border-left: 1px solid #7f1d1d;
+}
+
+.icon-button,
+.modal-close,
+.console-header button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .55rem;
+}
+
+.file-actions .danger-button {
+  margin-left: .25rem;
+}
+
+.file-name,
+.guest-ips,
+.connection,
+.node-ip,
+.resource-allocation,
+.console-header strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.guest-ips span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.path-heading code {
+  display: block;
+  max-width: min(70vw, 720px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+form.card input,
+form.card select,
+form.card textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.console-dialog {
+  height: min(880px, calc(100dvh - 2.5rem));
+}
+
+@media (max-width: 1099px) {
+  .app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 190px;
+    height: auto;
+    padding: 1rem .75rem;
+  }
+
+  .app-sidebar h1 {
+    margin-bottom: 1rem;
+    padding-inline: .5rem;
+    font-size: 1.05rem;
+  }
+
+  .shell {
+    display: flex;
+  }
+
+  .app-content {
+    width: calc(100% - 190px);
+    margin-left: 190px;
+    padding: 1.25rem;
+  }
+
+  .metrics,
+  .two,
+  .node-grid,
+  .speedtest-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .speedtest-card:last-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .top {
+    align-items: flex-start;
+  }
+
+  .top h2 {
+    font-size: clamp(1.55rem, 3vw, 1.9rem);
+  }
+
+  .card {
+    padding: .9rem;
+  }
+
+  button,
+  .button-link,
+  .nav-item,
+  input,
+  select {
+    min-height: 44px;
+  }
+
+  .table-actions button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 899px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resource-table-wrap {
+    display: none;
+  }
+
+  .resource-card-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+  }
+
+  .resource-card {
+    min-width: 0;
+    padding: .9rem;
+    border: 1px solid #29415f;
+    border-radius: 14px;
+    background: #08111f88;
+  }
+
+  .resource-card header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .75rem;
+  }
+
+  .resource-card header > div {
+    display: grid;
+    min-width: 0;
+    gap: .2rem;
+  }
+
+  .resource-card header strong,
+  .resource-card header small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .resource-card header small,
+  .resource-card dt {
+    color: var(--muted);
+  }
+
+  .resource-card dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: .5rem .75rem;
+    margin: 1rem 0;
+  }
+
+  .resource-card dd {
+    min-width: 0;
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 699px) {
+  .shell {
+    display: block;
+    min-height: 100dvh;
+  }
+
+  .app-sidebar {
+    position: fixed;
+    z-index: 900;
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    padding: .35rem max(.35rem, env(safe-area-inset-right)) max(.35rem, env(safe-area-inset-bottom)) max(.35rem, env(safe-area-inset-left));
+    overflow: visible;
+    border-top: 1px solid #29415f;
+    border-right: 0;
+    background: rgb(10 20 36 / 96%);
+    box-shadow: 0 -12px 30px rgb(0 0 0 / 35%);
+    backdrop-filter: blur(14px);
+  }
+
+  .app-sidebar h1 {
+    display: none;
+  }
+
+  .app-navigation {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .15rem;
+  }
+
+  .nav-item {
+    justify-content: center;
+    flex-direction: column;
+    gap: .15rem;
+    min-width: 0;
+    min-height: 58px;
+    padding: .35rem .1rem;
+    border-radius: 10px;
+    text-align: center;
+    font-size: clamp(.62rem, 2.7vw, .75rem);
+  }
+
+  .nav-item.active {
+    box-shadow: inset 0 3px var(--blue);
+  }
+
+  .nav-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-content {
+    width: 100%;
+    margin: 0;
+    padding: 1rem max(1rem, env(safe-area-inset-right)) calc(82px + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  }
+
+  .top {
+    margin-bottom: .8rem;
+  }
+
+  .top h2 {
+    margin-top: .15rem;
+    font-size: clamp(1.35rem, 7vw, 1.75rem);
+  }
+
+  .section-heading {
+    margin: 1.25rem 0 .65rem;
+  }
+
+  .section-heading h3 {
+    font-size: 1.15rem;
+  }
+
+  .metrics,
+  .two,
+  .node-grid,
+  .speedtest-metrics,
+  .resource-card-list,
+  .disk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .speedtest-card:last-of-type {
+    grid-column: auto;
+  }
+
+  .card {
+    margin-bottom: .75rem;
+    padding: .85rem;
+    border-radius: 15px;
+  }
+
+  .metric strong,
+  .summary-number {
+    font-size: 1.75rem;
+  }
+
+  .bar,
+  .node-usage .bar {
+    grid-template-columns: 48px minmax(0, 1fr) 44px;
+    gap: .45rem;
+  }
+
+  .usage-label {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .usage-capacity {
+    width: 100%;
+    margin-left: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .node-header {
+    align-items: flex-start;
+    gap: .6rem;
+    margin-bottom: .8rem;
+  }
+
+  .speedtest-metrics {
+    margin-bottom: 3.2rem;
+  }
+
+  .settings-tabs {
+    max-width: 100%;
+    padding: 2px 2px .4rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .settings-tabs button {
+    flex: 0 0 auto;
+  }
+
+  form.card .actions,
+  .server-toolbar > .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  form.card .actions button,
+  .server-toolbar > .actions button,
+  .server-toolbar > .actions .button-link {
+    width: 100%;
+  }
+
+  .server-layout {
+    gap: .75rem;
+  }
+
+  .server-list {
+    padding: .75rem;
+  }
+
+  .desktop-server-list {
+    display: none;
+  }
+
+  .mobile-server-select {
+    display: grid;
+    margin: 0;
+  }
+
+  .server-toolbar {
+    width: 100%;
+  }
+
+  .path-heading,
+  .path-heading code {
+    width: 100%;
+    max-width: calc(100vw - 3.7rem);
+  }
+
+  .file-table-desktop {
+    display: none;
+  }
+
+  .file-card-list {
+    display: grid;
+    gap: .7rem;
+  }
+
+  .file-card {
+    min-width: 0;
+    padding: .75rem;
+    border: 1px solid #29415f;
+    border-radius: 13px;
+    background: #08111f88;
+  }
+
+  .file-card-name {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    width: 100%;
+    min-height: 44px;
+    padding: .35rem;
+    color: var(--text);
+    background: transparent;
+    text-align: left;
+  }
+
+  .file-card-name span {
+    display: grid;
+    min-width: 0;
+    gap: .2rem;
+  }
+
+  .file-card-name strong,
+  .file-card-name small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-card-name small,
+  .file-card dt {
+    color: var(--muted);
+  }
+
+  .file-card dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: .35rem .7rem;
+    margin: .6rem .35rem;
+    font-size: .85rem;
+  }
+
+  .file-card dd {
+    min-width: 0;
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .file-actions {
+    justify-content: flex-end;
+    padding-top: .65rem;
+    border-top: 1px solid #223656;
+  }
+
+  .resource-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .resource-actions > button {
+    width: 100%;
+  }
+
+  .danger-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: .25rem 0 0;
+    padding: .75rem 0 0;
+    border-top: 1px solid #7f1d1d;
+    border-left: 0;
+  }
+
+  .danger-actions button {
+    width: 100%;
+  }
+
+  .modal-backdrop {
+    padding: .75rem;
+  }
+
+  .confirm-dialog {
+    grid-template-columns: 1fr;
+    gap: .75rem;
+    padding: 1rem;
+  }
+
+  .confirm-dialog h3 {
+    margin-right: 2.75rem;
+  }
+
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-actions button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .console-backdrop {
+    padding: 0;
+  }
+
+  .console-dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .console-header {
+    min-width: 0;
+    padding: max(.5rem, env(safe-area-inset-top)) max(.6rem, env(safe-area-inset-right)) .5rem max(.6rem, env(safe-area-inset-left));
+  }
+
+  .console-header > div:first-child {
+    min-width: 0;
+  }
+
+  .console-header strong {
+    display: block;
+    max-width: calc(100vw - 76px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .console-surface {
+    padding: .25rem max(.25rem, env(safe-area-inset-right)) max(.25rem, env(safe-area-inset-bottom)) max(.25rem, env(safe-area-inset-left));
+  }
+}

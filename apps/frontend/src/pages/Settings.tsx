@@ -51,12 +51,12 @@ export function SettingsPage({ user, onChanged }: { user: User; onChanged: () =>
 
   if (user.role !== 'admin' && user.role !== 'owner') return <><header className="top"><div><span>System</span><h2>Einstellungen</h2></div></header><div className="error">Nur Administratoren können Verbindungen verwalten.</div></>;
   return <><header className="top"><div><span>System</span><h2>Einstellungen</h2></div></header>
-    <div className="settings-tabs">
-      <button className={tab === 'proxmox' ? 'active' : 'ghost'} onClick={() => setTab('proxmox')}>Proxmox</button>
-      <button className={tab === 'synology' ? 'active' : 'ghost'} onClick={() => setTab('synology')}>Synology</button>
-      <button className={tab === 'servers' ? 'active' : 'ghost'} onClick={() => setTab('servers')}>Server</button>
+    <div className="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
+      <button type="button" role="tab" aria-selected={tab === 'proxmox'} className={tab === 'proxmox' ? 'active' : 'ghost'} onClick={() => setTab('proxmox')}>Proxmox</button>
+      <button type="button" role="tab" aria-selected={tab === 'synology'} className={tab === 'synology' ? 'active' : 'ghost'} onClick={() => setTab('synology')}>Synology</button>
+      <button type="button" role="tab" aria-selected={tab === 'servers'} className={tab === 'servers' ? 'active' : 'ghost'} onClick={() => setTab('servers')}>Server</button>
     </div>
-    {tab === 'servers' ? <ServerSettings onChanged={onChanged}/> : tab === 'synology' ? <SynologySettings onChanged={onChanged}/> : <section className="grid two">
+    {tab === 'servers' ? <ServerSettings onChanged={onChanged}/> : tab === 'synology' ? <SynologySettings onChanged={onChanged}/> : <section className="grid two settings-grid">
     <article className="card"><h3>Proxmox-Verbindungen</h3>
       {connections.length === 0 ? <p className="muted">Noch kein Proxmox-Server eingerichtet.</p> :
         connections.map((connection) => <div className="connection" key={connection.id}>
@@ -115,7 +115,7 @@ function SynologySettings({ onChanged }: { onChanged: () => void }) {
     } catch (err) { setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.'); }
   }
 
-  return <section className="grid two">
+  return <section className="grid two settings-grid">
     <article className="card"><h3>Synology-Verbindungen</h3>
       {connections.length === 0 ? <p className="muted">Noch kein Synology NAS eingerichtet.</p> :
         connections.map((connection) => <div className="connection" key={connection.id}>

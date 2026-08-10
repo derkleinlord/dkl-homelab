@@ -43,7 +43,7 @@ export function ServerSettings({ onChanged }: { onChanged: () => void }) {
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Speichern fehlgeschlagen.'); }
   }
 
-  return <section className="grid two">
+  return <section className="grid two settings-grid">
     <article className="card"><h3>SSH-/SFTP-Server</h3>
       {servers.length === 0 ? <p className="muted">Noch kein externer Server eingerichtet.</p> : servers.map((server) =>
         <div className="connection" key={server.id}>

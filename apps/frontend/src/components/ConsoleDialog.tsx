@@ -22,6 +22,7 @@ export function ConsoleDialog({ title, url, onClose }: { title: string; url: str
   useEffect(() => {
     let socket: WebSocket | undefined;
     let terminal: Terminal | undefined;
+    let fitAddon: FitAddon | undefined;
     let rfb: any;
     let pingTimer: number | undefined;
     let cancelled = false;
@@ -46,10 +47,10 @@ export function ConsoleDialog({ title, url, onClose }: { title: string; url: str
           rfb.addEventListener('disconnect', (event: any) => { if (!event.detail?.clean) setError('Die VM-Konsole wurde getrennt.'); });
         } else {
           terminal = new Terminal({ cursorBlink: true, convertEol: true, theme: { background: '#050a12', foreground: '#e7eefc' } });
-          const fit = new FitAddon(); terminal.loadAddon(fit); terminal.open(container.current); fit.fit();
+          fitAddon = new FitAddon(); terminal.loadAddon(fitAddon); terminal.open(container.current); fitAddon.fit();
           socket = new WebSocket(websocketUrl, 'binary'); socket.binaryType = 'arraybuffer';
           socket.onopen = () => {
-            fit.fit();
+            fitAddon?.fit();
             socket?.send(`1:${terminal!.cols}:${terminal!.rows}:`);
             // Eine LXC-Konsole zeigt den Login-Prompt oft erst nach der ersten Eingabe.
             sendTerminalInput('\r');
@@ -66,14 +67,19 @@ export function ConsoleDialog({ title, url, onClose }: { title: string; url: str
     }
     void connect();
     document.body.classList.add('modal-open');
+    const resize = () => window.requestAnimationFrame(() => fitAddon?.fit());
+    const resizeObserver = new ResizeObserver(resize);
+    if (container.current) resizeObserver.observe(container.current);
+    window.addEventListener('resize', resize);
+    window.visualViewport?.addEventListener('resize', resize);
     const closeOnEscape = (event: KeyboardEvent) => event.key === 'Escape' && onCloseRef.current();
     document.addEventListener('keydown', closeOnEscape);
-    return () => { cancelled = true; if (pingTimer !== undefined) window.clearInterval(pingTimer); socket?.close(); terminal?.dispose(); rfb?.disconnect(); document.removeEventListener('keydown', closeOnEscape); document.body.classList.remove('modal-open'); };
+    return () => { cancelled = true; if (pingTimer !== undefined) window.clearInterval(pingTimer); socket?.close(); terminal?.dispose(); rfb?.disconnect(); resizeObserver.disconnect(); window.removeEventListener('resize', resize); window.visualViewport?.removeEventListener('resize', resize); document.removeEventListener('keydown', closeOnEscape); document.body.classList.remove('modal-open'); };
   }, [target]);
 
   return <div className="console-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <section className="console-dialog" role="dialog" aria-modal="true" aria-label={target.title}>
-      <header className="console-header"><div><span>Konsole</span><strong>{target.title}</strong></div><div className="console-header-actions"><button type="button" aria-label="Konsole schließen" onClick={onClose}><X size={20}/></button></div></header>
+      <header className="console-header"><div><span>Konsole</span><strong>{target.title}</strong></div><div className="console-header-actions"><button type="button" title="Konsole schließen" aria-label="Konsole schließen" onClick={onClose}><X size={22}/></button></div></header>
       {error && <div className="console-error">{error}</div>}<div ref={container} className="console-surface"/>
     </section>
   </div>;
