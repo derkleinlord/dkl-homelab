@@ -12,6 +12,12 @@ interface CountRow extends RowDataPacket { count: number }
 interface UserRow extends RowDataPacket, SessionUser { password_hash: string; role: Role }
 
 export async function authRoutes(app: FastifyInstance) {
+  app.get('/auth/status', async () => {
+    const db = getDb();
+    const [countRows] = await db.query<CountRow[]>('SELECT COUNT(*) as count FROM users');
+    return { needsBootstrap: countRows[0].count === 0 };
+  });
+
   app.get('/auth/me', async (request) => ({ user: request.session.get('user') ?? null }));
 
   app.post('/auth/bootstrap', async (request, reply) => {

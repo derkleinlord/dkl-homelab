@@ -7,6 +7,48 @@
   font-size: 0.9rem;
 }
 
+.login {
+  width: 100%;
+}
+
+.login-card {
+  text-align: center;
+}
+
+.login-card label,
+.login-card .error {
+  text-align: left;
+}
+
+.login-logo {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 45%);
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.app-brand img {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.app-brand h1 {
+  margin: 0;
+}
+
 .node-hardware dt {
   color: var(--muted);
 }
