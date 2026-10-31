@@ -40,3 +40,4 @@ Danach sind die Anwendungen standardmäßig unter folgenden Adressen erreichbar:
 - Proxmox-VM-/LXC-Übersicht und Start/Stop/Neustart als Mock-Aktion
 - Verwaltung externer SSH-Server mit verschlüsseltem Passwort oder Private Key
 - SSH-Webterminal und SFTP-Dateimanager mit Upload/Download bis 10 MB
+- Home-Assistant-Integration mit verschlüsseltem Access Token, Geräteübersicht und Steuerung von Lichtern, Schaltern, Szenen, Skripten und Automationen

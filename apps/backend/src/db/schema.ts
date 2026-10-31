@@ -68,6 +68,24 @@ export const tables: Record<string, TableDefinition> = {
       created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
     }
   },
+  home_assistant_connections: {
+    create: `
+      CREATE TABLE IF NOT EXISTS home_assistant_connections (
+        id VARCHAR(36) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        api_url TEXT NOT NULL,
+        encrypted_token TEXT NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `,
+    columns: {
+      id: 'VARCHAR(36) NOT NULL',
+      name: 'VARCHAR(255) NOT NULL',
+      api_url: 'TEXT NOT NULL',
+      encrypted_token: 'TEXT NOT NULL',
+      created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
+    }
+  },
   ssh_servers: {
     create: `
       CREATE TABLE IF NOT EXISTS ssh_servers (

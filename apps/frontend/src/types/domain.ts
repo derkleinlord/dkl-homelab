@@ -5,6 +5,9 @@ export interface DashboardData { cards: Record<string, number>; resources: { cpu
 export interface ProxmoxResource { id: number; name: string; node: string; status: Status; cpu: number; cpuCores?: number; ram: number; ramUsedBytes?: number; ramBytes?: number; ips: string[]; consoleUrl: string; }
 export interface ProxmoxConnection { id: string; name: string; apiUrl: string; username: string; tokenId: string; hasConsolePassword: boolean; createdAt: string; }
 export interface SynologyConnection { id: string; name: string; apiUrl: string; username: string; createdAt: string; }
+export interface HomeAssistantConnection { id: string; name: string; apiUrl: string; createdAt: string; }
+export interface HomeAssistantEntity { entity_id: string; state: string; attributes?: Record<string, unknown>; last_changed?: string; }
+export interface HomeAssistantSystem { id: string; name: string; url: string; status: 'online' | 'offline'; entities: HomeAssistantEntity[]; error?: string; }
 export interface SshServer {
   id: string; name: string; host: string; port: number; username: string; authType: 'password' | 'key';
   hasPassword: boolean; hasPrivateKey: boolean; createdAt: string;

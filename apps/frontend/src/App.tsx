@@ -6,15 +6,17 @@ import { Proxmox } from './pages/Proxmox';
 import { SettingsPage } from './pages/Settings';
 import { Synology } from './pages/Synology';
 import { Servers } from './pages/Servers';
+import { SmartHome } from './pages/SmartHome';
 import { api } from './services/api';
 import type { User } from './types/domain';
 
-const paths: Record<View, string> = { dashboard: '/', proxmox: '/proxmox', synology: '/synology', servers: '/servers', settings: '/settings' };
+const paths: Record<View, string> = { dashboard: '/', proxmox: '/proxmox', synology: '/synology', servers: '/servers', 'smart-home': '/smart-home', settings: '/settings' };
 function viewFromPath(): View {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/proxmox') return 'proxmox';
   if (path === '/synology') return 'synology';
   if (path === '/servers') return 'servers';
+  if (path === '/smart-home') return 'smart-home';
   if (path === '/settings') return 'settings';
   return 'dashboard';
 }
@@ -35,6 +37,12 @@ export function App() {
     window.history.pushState({}, '', paths[nextView]);
     setView(nextView);
   }
+  async function logout() {
+    await api('/auth/logout', { method: 'POST' });
+    window.history.replaceState({}, '', '/');
+    setView('dashboard');
+    setUser(null);
+  }
   if (user === undefined) return <main className="login">Lade…</main>;
   if (!user) return <Login onLogin={setUser} />;
 
@@ -46,6 +54,8 @@ export function App() {
         ? <Synology key={dataVersion}/>
         : view === 'servers'
           ? <Servers user={user} key={dataVersion}/>
-          : <SettingsPage user={user} onChanged={() => setDataVersion((value) => value + 1)}/>;
-  return <Layout view={view} onNavigate={navigate}>{content}</Layout>;
+          : view === 'smart-home'
+            ? <SmartHome user={user} key={dataVersion}/>
+            : <SettingsPage user={user} onChanged={() => setDataVersion((value) => value + 1)}/>;
+  return <Layout view={view} onNavigate={navigate} onLogout={logout}>{content}</Layout>;
 }

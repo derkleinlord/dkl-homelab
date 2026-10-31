@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
-import type { ProxmoxConnection, SynologyConnection, User } from '../types/domain';
+import type { HomeAssistantConnection, ProxmoxConnection, SynologyConnection, User } from '../types/domain';
 import { ServerSettings } from '../components/ServerSettings';
 
 const initialForm = { name: '', apiUrl: '', username: '', tokenId: '', tokenSecret: '', consolePassword: '' };
 
 export function SettingsPage({ user, onChanged }: { user: User; onChanged: () => void }) {
-  const [tab, setTab] = useState<'proxmox' | 'synology' | 'servers'>('proxmox');
+  const [tab, setTab] = useState<'proxmox' | 'synology' | 'servers' | 'smart-home'>('proxmox');
   const [connections, setConnections] = useState<ProxmoxConnection[]>([]);
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState<string>();
@@ -55,8 +55,9 @@ export function SettingsPage({ user, onChanged }: { user: User; onChanged: () =>
       <button type="button" role="tab" aria-selected={tab === 'proxmox'} className={tab === 'proxmox' ? 'active' : 'ghost'} onClick={() => setTab('proxmox')}>Proxmox</button>
       <button type="button" role="tab" aria-selected={tab === 'synology'} className={tab === 'synology' ? 'active' : 'ghost'} onClick={() => setTab('synology')}>Synology</button>
       <button type="button" role="tab" aria-selected={tab === 'servers'} className={tab === 'servers' ? 'active' : 'ghost'} onClick={() => setTab('servers')}>Server</button>
+      <button type="button" role="tab" aria-selected={tab === 'smart-home'} className={tab === 'smart-home' ? 'active' : 'ghost'} onClick={() => setTab('smart-home')}>Smart Home</button>
     </div>
-    {tab === 'servers' ? <ServerSettings onChanged={onChanged}/> : tab === 'synology' ? <SynologySettings onChanged={onChanged}/> : <section className="grid two settings-grid">
+    {tab === 'smart-home' ? <HomeAssistantSettings onChanged={onChanged}/> : tab === 'servers' ? <ServerSettings onChanged={onChanged}/> : tab === 'synology' ? <SynologySettings onChanged={onChanged}/> : <section className="grid two settings-grid">
     <article className="card"><h3>Proxmox-Verbindungen</h3>
       {connections.length === 0 ? <p className="muted">Noch kein Proxmox-Server eingerichtet.</p> :
         connections.map((connection) => <div className="connection" key={connection.id}>
@@ -75,6 +76,28 @@ export function SettingsPage({ user, onChanged }: { user: User; onChanged: () =>
       <div className="actions"><button>{editingId ? 'Änderungen speichern' : 'Verbindung speichern'}</button>{editingId && <button type="button" className="ghost" onClick={cancelEdit}>Abbrechen</button>}</div>
     </form>
   </section>}</>;
+}
+
+const initialHomeAssistantForm = { name: '', apiUrl: '', token: '' };
+function HomeAssistantSettings({ onChanged }: { onChanged: () => void }) {
+  const [connections, setConnections] = useState<HomeAssistantConnection[]>([]);
+  const [form, setForm] = useState(initialHomeAssistantForm);
+  const [editingId, setEditingId] = useState<string>();
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  async function load() { try { setConnections((await api<{ connections: HomeAssistantConnection[] }>('/home-assistant/connections')).connections); } catch (err) { setError(err instanceof Error ? err.message : 'Verbindungen konnten nicht geladen werden.'); } }
+  useEffect(() => { void load(); }, []);
+  async function submit(event: React.FormEvent) {
+    event.preventDefault(); setError(''); setNotice('');
+    try {
+      if (editingId) await api(`/home-assistant/connections/${editingId}`, { method: 'PUT', body: JSON.stringify({ ...form, token: form.token || undefined }) });
+      else await api('/home-assistant/connections', { method: 'POST', body: JSON.stringify(form) });
+      setNotice(editingId ? 'Home-Assistant-Verbindung wurde aktualisiert.' : 'Home-Assistant-Verbindung wurde gespeichert.');
+      setEditingId(undefined); setForm(initialHomeAssistantForm); await load(); onChanged();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.'); }
+  }
+  return <section className="grid two settings-grid"><article className="card"><h3>Home-Assistant-Verbindungen</h3>{connections.length === 0 ? <p className="muted">Noch kein Smart Home eingerichtet.</p> : connections.map((connection) => <div className="connection" key={connection.id}><strong>{connection.name}</strong><span>{connection.apiUrl}</span><div><button type="button" className="ghost" onClick={() => { setEditingId(connection.id); setForm({ name: connection.name, apiUrl: connection.apiUrl, token: '' }); }}>Bearbeiten</button></div></div>)}</article>
+    <form className="card" onSubmit={submit}><h3>{editingId ? 'Home Assistant bearbeiten' : 'Home Assistant hinzufügen'}</h3><label>Name<input required minLength={2} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })}/></label><label>Home-Assistant-Adresse<input required type="url" placeholder="https://homeassistant.example.de" value={form.apiUrl} onChange={(event) => setForm({ ...form, apiUrl: event.target.value })}/></label><label>Long-Lived Access Token {editingId && <small className="muted">(leer lassen, um es beizubehalten)</small>}<textarea required={!editingId} rows={4} value={form.token} onChange={(event) => setForm({ ...form, token: event.target.value })}/></label><p className="muted">Den Token findest du in Home Assistant unter Profil → Langlebige Zugriffstoken.</p>{error && <div className="error">{error}</div>}{notice && <div className="notice">{notice}</div>}<div className="actions"><button>{editingId ? 'Änderungen speichern' : 'Verbindung speichern'}</button>{editingId && <button type="button" className="ghost" onClick={() => { setEditingId(undefined); setForm(initialHomeAssistantForm); }}>Abbrechen</button>}</div></form></section>;
 }
 
 const initialSynologyForm = { name: '', apiUrl: '', username: '', password: '' };
