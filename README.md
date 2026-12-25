@@ -41,3 +41,7 @@ Danach sind die Anwendungen standardmäßig unter folgenden Adressen erreichbar:
 - Verwaltung externer SSH-Server mit verschlüsseltem Passwort oder Private Key
 - SSH-Webterminal und SFTP-Dateimanager mit Upload/Download bis 10 MB
 - Home-Assistant-Integration mit verschlüsseltem Access Token, Geräteübersicht und Steuerung von Lichtern, Schaltern, Szenen, Skripten und Automationen
+
+## Gemeinsamer Seitenrahmen
+
+Die Oberfläche verwendet das [Layout-Paket](https://github.com/derkleinlord/website-layout) in einer festgelegten Version. Navigation, Logo und Farben werden in `apps/frontend/src/components/Layout.tsx` konfiguriert. GitHub prüft bei Pull Requests die Projektstruktur und TypeScript. Die gemeinsamen Arbeitsregeln stehen in [AGENTS.md](AGENTS.md).
