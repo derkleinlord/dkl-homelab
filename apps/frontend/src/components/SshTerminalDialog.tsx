@@ -10,7 +10,7 @@ export function SshTerminalDialog({ server, onClose }: { server: SshServer; onCl
   const container = useRef<HTMLDivElement>(null);
   const [error, setError] = useState('');
   useEffect(() => {
-    const terminal = new Terminal({ cursorBlink: true, convertEol: true, theme: { background: '#050a12', foreground: '#e7eefc' } });
+    const terminal = new Terminal({ cursorBlink: true, convertEol: true, theme: { background: '#08080a', foreground: '#f8efe8', cursor: '#f97316' } });
     const fit = new FitAddon(); terminal.loadAddon(fit);
     let socket: WebSocket | undefined; let cancelled = false;
     async function connect() {
