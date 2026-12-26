@@ -6,7 +6,7 @@ export interface ProxmoxResource { id: number; name: string; node: string; statu
 export interface ProxmoxConnection { id: string; name: string; apiUrl: string; username: string; tokenId: string; hasConsolePassword: boolean; createdAt: string; }
 export interface SynologyConnection { id: string; name: string; apiUrl: string; username: string; createdAt: string; }
 export interface HomeAssistantConnection { id: string; name: string; apiUrl: string; createdAt: string; }
-export interface HomeAssistantEntity { entity_id: string; state: string; attributes?: Record<string, unknown>; last_changed?: string; }
+export interface HomeAssistantEntity { entity_id: string; state: string; attributes?: Record<string, unknown>; last_changed?: string; favorite?: boolean; }
 export interface HomeAssistantSystem { id: string; name: string; url: string; status: 'online' | 'offline'; entities: HomeAssistantEntity[]; error?: string; }
 export interface SshServer {
   id: string; name: string; host: string; port: number; username: string; authType: 'password' | 'key';
@@ -29,3 +29,6 @@ export interface Task { id: string; title: string; description: string | null; s
 export interface UserName { id: string; name: string; }
 export interface WikiNode { id: string; parentId: string | null; title: string; }
 export interface WikiPage extends WikiNode { content: string; version: number; updatedAt: string; updatedByName: string | null; }
+export interface Favorite { connectionId: string; connectionName: string; entity: HomeAssistantEntity; }
+export interface DueTask { id: string; title: string; dueDate: string; projectId: string; projectName: string; }
+export interface RecentPage { id: string; title: string; updatedAt: string; updatedByName: string | null; }

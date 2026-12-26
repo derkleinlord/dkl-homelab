@@ -11,7 +11,6 @@ import { wikiRoutes } from './routes/wiki.js';
 import { env } from './config/env.js';
 import { initializeDatabase } from './db/database.js';
 import { authRoutes } from './routes/auth.js';
-import { dashboardRoutes } from './routes/dashboard.js';
 import { proxmoxRoutes } from './routes/proxmox.js';
 import { synologyRoutes } from './routes/synology.js';
 import { mySpeedRoutes } from './routes/myspeed.js';
@@ -31,7 +30,6 @@ await app.register(cors, { origin: env.FRONTEND_ORIGIN, credentials: true, metho
 await app.register(secureSession, { key: createHash('sha256').update(env.SESSION_SECRET).digest(), cookie: { path: '/', httpOnly: true, sameSite: 'lax' } });
 await app.register(websocket);
 await app.register(authRoutes, { prefix: '/api' });
-await app.register(dashboardRoutes, { prefix: '/api' });
 await app.register(proxmoxRoutes, { prefix: '/api' });
 await app.register(synologyRoutes, { prefix: '/api' });
 await app.register(mySpeedRoutes, { prefix: '/api' });

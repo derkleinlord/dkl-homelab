@@ -88,6 +88,15 @@ export async function projectRoutes(app: FastifyInstance) {
     return { id };
   });
 
+  app.get('/tasks/mine', { preHandler: requireAuth() }, async (request) => {
+    const [tasks] = await getDb().execute(
+      `SELECT w.id, w.title, DATE_FORMAT(w.due_date, '%Y-%m-%d') AS dueDate, p.id AS projectId, p.name AS projectName
+       FROM work_packages w JOIN projects p ON p.id = w.project_id
+       WHERE w.assignee_id = ? AND w.status <> 'done' AND w.due_date IS NOT NULL
+       ORDER BY w.due_date, w.created_at LIMIT 8`, [request.session.get('user')!.id]);
+    return { tasks };
+  });
+
   app.put('/tasks/:id', { preHandler: requireAuth('operate') }, async (request) => {
     const { id } = idSchema.parse(request.params);
     const body = taskSchema.parse(request.body);
