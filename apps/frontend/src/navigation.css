@@ -631,7 +631,7 @@ form.card textarea {
 
   .app-navigation {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: .15rem;
     padding-right: 20%;
   }
@@ -654,9 +654,7 @@ form.card textarea {
 
   .nav-item span {
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.1;
   }
 
   .app-content {
