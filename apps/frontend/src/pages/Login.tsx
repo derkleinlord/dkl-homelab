@@ -34,7 +34,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
       <form onSubmit={submit} className="login-card">
         <img className="login-logo" src="/favicon.png" alt="DKL Logo" />
         <span className="login-brand">DKL Homelab</span>
-        <h1>{bootstrap ? 'Konto anlegen' : 'Willkommen zurück'}</h1>
+        <h1>{bootstrap ? 'Konto anlegen' : needsBootstrap ? 'Willkommen' : 'Willkommen zurück'}</h1>
         <p>Zentrale Verwaltung für Server, Dienste und Proxmox.</p>
         <label><span className="sr-only">Benutzername</span><input autoComplete="username" placeholder="Benutzername" required value={username} onChange={(e) => setUsername(e.target.value)} /></label>
         <label><span className="sr-only">Passwort</span><input type="password" autoComplete={bootstrap ? 'new-password' : 'current-password'} placeholder="Passwort" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>

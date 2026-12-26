@@ -143,8 +143,11 @@ button:hover:not(:disabled),
 .nav-item { border-radius: 999px; }
 .nav-item.active,
 .server-item.active,
+.server-item.active:hover:not(:disabled),
 .brand-dropdown button.active,
-.console-header-actions button.active {
+.brand-dropdown button.active:hover:not(:disabled),
+.console-header-actions button.active,
+.console-header-actions button.active:hover:not(:disabled) {
   background: var(--gradient);
   color: #1c0d02;
   box-shadow: var(--glow);
@@ -208,4 +211,5 @@ textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow:
   .nav-item { border-radius: 28px; }
   .nav-item.active { box-shadow: var(--glow); }
   .app-content { padding-bottom: calc(102px + env(safe-area-inset-bottom)); }
+  .console-dialog { border: 0; border-radius: 0; }
 }
