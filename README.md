@@ -35,6 +35,7 @@ Danach sind die Anwendungen standardmäßig unter folgenden Adressen erreichbar:
 - SQLite-Schema für Benutzer, Proxmox-Verbindungen und Aktivitätsprotokoll
 - Mehrere Benutzer mit den Rollen Betrachter, Bediener, Admin und Eigentümer
 - Projekte mit Kanban-Board, Priorität, Fälligkeit und Zuständigkeit
+- Wiki mit verschachtelten Seiten, Markdown und Suche
 - Login mit Benutzername und Passwort, Bootstrap des ersten Eigentümers und rollenbasierte Backend-Prüfung
 - Dark-Mode-Grundlayout im orangen Glow-Stil mit fester Navigation
 - Dashboard mit klar gekennzeichneten Mockdaten

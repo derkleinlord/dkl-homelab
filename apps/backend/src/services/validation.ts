@@ -5,7 +5,7 @@ export const passwordSchema = z.string().min(8).max(200);
 
 const fieldNames: Record<string, string> = {
   username: 'Benutzername', password: 'Passwort', newPassword: 'Neues Passwort', currentPassword: 'Aktuelles Passwort',
-  name: 'Name', title: 'Titel', description: 'Beschreibung', dueDate: 'Fälligkeit', apiUrl: 'Adresse', host: 'Host', port: 'Port', id: 'ID'
+  name: 'Name', title: 'Titel', content: 'Text', q: 'Suchbegriff', description: 'Beschreibung', dueDate: 'Fälligkeit', apiUrl: 'Adresse', host: 'Host', port: 'Port', id: 'ID'
 };
 
 export function validationMessage(error: ZodError): string {

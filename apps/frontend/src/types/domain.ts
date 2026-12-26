@@ -27,3 +27,5 @@ export type TaskPriority = 'low' | 'normal' | 'high';
 export interface Project { id: string; name: string; description: string | null; total: number; done: number; }
 export interface Task { id: string; title: string; description: string | null; status: TaskStatus; priority: TaskPriority; dueDate: string | null; assigneeId: string | null; assigneeName: string | null; }
 export interface UserName { id: string; name: string; }
+export interface WikiNode { id: string; parentId: string | null; title: string; }
+export interface WikiPage extends WikiNode { content: string; version: number; updatedAt: string; updatedByName: string | null; }

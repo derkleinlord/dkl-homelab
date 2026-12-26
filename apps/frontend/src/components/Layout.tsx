@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Ellipsis, HardDrive, Home, HousePlug, LogOut, Server, Settings, Shield, SquareKanban } from 'lucide-react';
+import { BookOpen, Ellipsis, HardDrive, Home, HousePlug, LogOut, Server, Settings, Shield, SquareKanban } from 'lucide-react';
 
-export type View = 'dashboard' | 'projects' | 'proxmox' | 'synology' | 'servers' | 'smart-home' | 'settings';
+export type View = 'dashboard' | 'projects' | 'wiki' | 'proxmox' | 'synology' | 'servers' | 'smart-home' | 'settings';
 
 const nav: readonly [View, string, string, typeof Home][] = [
   ['dashboard', '/', 'Übersicht', Home],
   ['projects', '/projects', 'Projekte', SquareKanban],
+  ['wiki', '/wiki', 'Wiki', BookOpen],
   ['proxmox', '/proxmox', 'Proxmox', Shield],
   ['synology', '/synology', 'Synology', HardDrive],
   ['servers', '/servers', 'Server', Server],
   ['smart-home', '/smart-home', 'Smart Home', HousePlug]
 ];
 // Auf dem Handy ist nur Platz für vier Einträge, diese liegen dort unter „Mehr“.
-const overflow: readonly View[] = ['synology', 'servers'];
+const overflow: readonly View[] = ['wiki', 'synology', 'servers'];
 
 export function Layout({ children, view, onNavigate, onLogout }: { children: ReactNode; view: View; onNavigate: (view: View) => void; onLogout: () => Promise<void> }) {
   const [menuOpen, setMenuOpen] = useState(false);

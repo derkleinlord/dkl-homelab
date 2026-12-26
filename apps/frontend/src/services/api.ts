@@ -6,7 +6,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   const response = await fetch(`${baseUrl}${path}`, { credentials: 'include', ...options, headers });
   const data = await response.json().catch(() => ({}));
   if (response.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event('dkl:unauthorized'));
-  if (!response.ok) throw new Error(data.message ?? 'API-Fehler');
+  if (!response.ok) throw Object.assign(new Error(data.message ?? 'API-Fehler'), { status: response.status });
   return data as T;
 }
 
