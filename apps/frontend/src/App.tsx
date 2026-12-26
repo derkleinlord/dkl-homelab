@@ -9,7 +9,7 @@ import { Synology } from './pages/Synology';
 import { Servers } from './pages/Servers';
 import { SmartHome } from './pages/SmartHome';
 import { Wiki } from './pages/Wiki';
-import { confirmLeave } from './services/unsaved';
+import { confirmLeave, hasUnsaved } from './services/unsaved';
 import { api } from './services/api';
 import type { User } from './types/domain';
 
@@ -37,7 +37,8 @@ export function App() {
     };
     const onNavigate = () => { current = window.location.pathname; };
     window.addEventListener('dkl:navigated', onNavigate);
-    const onUnauthorized = () => setUser(null);
+    // Mit offenem Entwurf bleibt die Seite stehen, sonst wäre der Text weg.
+    const onUnauthorized = () => { if (!hasUnsaved()) setUser(null); };
     window.addEventListener('popstate', onPopState);
     window.addEventListener('dkl:unauthorized', onUnauthorized);
     return () => {

@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm';
 import { ArrowLeft, BookOpen, Eye, FilePlus, FileText, Pencil, Search, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { api } from '../services/api';
-import { setUnsaved } from '../services/unsaved';
+import { confirmLeave, setUnsaved } from '../services/unsaved';
 import type { User, WikiNode, WikiPage } from '../types/domain';
 
 const message = (reason: unknown) => reason instanceof Error ? reason.message : 'Aktion fehlgeschlagen.';
@@ -55,6 +55,8 @@ export function Wiki({ user, pageId, onOpen }: { user: User; pageId?: string; on
   }, [query]);
 
   async function create(title: string, parentId: string | null) {
+    // Vor dem Anlegen fragen, sonst entsteht die Seite auch bei „Abbrechen“.
+    if (!confirmLeave()) return;
     setError('');
     try {
       const { id } = await api<{ id: string }>('/wiki', { method: 'POST', body: JSON.stringify({ title, parentId }) });
@@ -112,7 +114,9 @@ function Page({ pageId, nodes, canEdit, onOpen, onChanged, onCreateChild }: { pa
       setDraft(undefined);
     } catch (reason) {
       if ((reason as { status?: number }).status === 409) setConflict(true);
-      setError(message(reason));
+      setError((reason as { status?: number }).status === 401
+        ? 'Du bist nicht mehr angemeldet. Dein Text bleibt hier stehen: Melde dich in einem zweiten Tab an und speichere dann erneut.'
+        : message(reason));
     } finally { setSaving(false); }
   }
 
@@ -136,7 +140,8 @@ function Page({ pageId, nodes, canEdit, onOpen, onChanged, onCreateChild }: { pa
   if (!page) return <article className="card wiki-page">{error ? <div className="error">{error}</div> : <p>Lade…</p>}</article>;
   const blocked = [pageId, ...descendants(nodes, pageId)];
 
-  return <article className="card wiki-page">
+  // Der Dialog steht außerhalb der Karte: deren backdrop-filter würde ihn sonst einsperren.
+  return <><article className="card wiki-page">
     <button type="button" className="ghost wiki-back" onClick={() => onOpen()}><ArrowLeft size={17}/> Alle Seiten</button>
     {error && <div className="error">{error}</div>}
     {conflict && <div className="actions">
@@ -166,7 +171,8 @@ function Page({ pageId, nodes, canEdit, onOpen, onChanged, onCreateChild }: { pa
       <small className="muted">Geändert am {new Date(page.updatedAt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}{page.updatedByName ? ` von ${page.updatedByName}` : ''}</small>
       {page.content ? <Rendered text={page.content}/> : <p className="muted">Diese Seite ist noch leer.</p>}
     </>}
+  </article>
     <ConfirmDialog open={deleting} title="Seite löschen?" message={`„${page.title}“ wird gelöscht. Unterseiten bleiben erhalten und rücken eine Ebene nach oben.`} confirmLabel="Löschen" danger
       onCancel={() => setDeleting(false)} onConfirm={() => void remove()}/>
-  </article>;
+  </>;
 }
