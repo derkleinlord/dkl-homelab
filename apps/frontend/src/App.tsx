@@ -8,10 +8,12 @@ import { SettingsPage } from './pages/Settings';
 import { Synology } from './pages/Synology';
 import { Servers } from './pages/Servers';
 import { SmartHome } from './pages/SmartHome';
+import { Wiki } from './pages/Wiki';
+import { confirmLeave } from './services/unsaved';
 import { api } from './services/api';
 import type { User } from './types/domain';
 
-const paths: Record<View, string> = { dashboard: '/', projects: '/projects', proxmox: '/proxmox', synology: '/synology', servers: '/servers', 'smart-home': '/smart-home', settings: '/settings' };
+const paths: Record<View, string> = { dashboard: '/', projects: '/projects', wiki: '/wiki', proxmox: '/proxmox', synology: '/synology', servers: '/servers', 'smart-home': '/smart-home', settings: '/settings' };
 
 /** Der erste Pfadteil wählt die Ansicht, der zweite ein Objekt darin, z. B. /projects/<id>. */
 function routeFromPath(): { view: View; id?: string } {
@@ -26,22 +28,33 @@ export function App() {
   const [dataVersion, setDataVersion] = useState(0);
   useEffect(() => { api<{ user: User | null }>('/auth/me').then((res) => setUser(res.user)).catch(() => setUser(null)); }, []);
   useEffect(() => {
-    const onPopState = () => setRoute(routeFromPath());
+    let current = window.location.pathname;
+    const onPopState = () => {
+      // Bei ungespeichertem Text kann man das Zurückgehen abbrechen.
+      if (!confirmLeave()) return window.history.pushState({}, '', current);
+      current = window.location.pathname;
+      setRoute(routeFromPath());
+    };
+    const onNavigate = () => { current = window.location.pathname; };
+    window.addEventListener('dkl:navigated', onNavigate);
     const onUnauthorized = () => setUser(null);
     window.addEventListener('popstate', onPopState);
     window.addEventListener('dkl:unauthorized', onUnauthorized);
     return () => {
       window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('dkl:navigated', onNavigate);
       window.removeEventListener('dkl:unauthorized', onUnauthorized);
     };
   }, []);
 
   function navigate(view: View, id?: string) {
-    if (view === route.view && id === route.id) return;
+    if ((view === route.view && id === route.id) || !confirmLeave()) return;
     window.history.pushState({}, '', id ? `${paths[view]}/${id}` : paths[view]);
+    window.dispatchEvent(new Event('dkl:navigated'));
     setRoute({ view, id });
   }
   async function logout() {
+    if (!confirmLeave()) return;
     await api('/auth/logout', { method: 'POST' });
     window.history.replaceState({}, '', '/');
     setRoute({ view: 'dashboard', id: undefined });
@@ -53,7 +66,9 @@ export function App() {
   const { view, id } = route;
   const content = view === 'dashboard'
     ? <Dashboard key={dataVersion}/>
-    : view === 'projects'
+    : view === 'wiki'
+      ? <Wiki user={user} pageId={id} onOpen={(pageId) => navigate('wiki', pageId)}/>
+      : view === 'projects'
       ? <Projects user={user} projectId={id} onOpen={(projectId) => navigate('projects', projectId)}/>
       : view === 'proxmox'
         ? <Proxmox key={dataVersion}/>

@@ -182,5 +182,34 @@ export const tables: Record<string, TableDefinition> = {
       position: 'INT UNSIGNED NOT NULL DEFAULT 0',
       created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
     }
+  },
+  wiki_pages: {
+    create: `
+      CREATE TABLE IF NOT EXISTS wiki_pages (
+        id VARCHAR(36) PRIMARY KEY,
+        parent_id VARCHAR(36) NULL,
+        title VARCHAR(200) NOT NULL,
+        content MEDIUMTEXT NOT NULL,
+        position INT UNSIGNED NOT NULL DEFAULT 0,
+        version INT UNSIGNED NOT NULL DEFAULT 1,
+        updated_by VARCHAR(36) NULL,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_wiki_pages_parent (parent_id, position),
+        CONSTRAINT fk_wiki_pages_parent FOREIGN KEY (parent_id) REFERENCES wiki_pages (id) ON DELETE SET NULL,
+        CONSTRAINT fk_wiki_pages_user FOREIGN KEY (updated_by) REFERENCES users (id) ON DELETE SET NULL
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `,
+    columns: {
+      id: 'VARCHAR(36) NOT NULL',
+      parent_id: 'VARCHAR(36) NULL',
+      title: 'VARCHAR(200) NOT NULL',
+      content: 'MEDIUMTEXT NOT NULL',
+      position: 'INT UNSIGNED NOT NULL DEFAULT 0',
+      version: 'INT UNSIGNED NOT NULL DEFAULT 1',
+      updated_by: 'VARCHAR(36) NULL',
+      updated_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP',
+      created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
+    }
   }
 };

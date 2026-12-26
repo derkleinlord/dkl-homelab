@@ -7,6 +7,7 @@ import { ZodError } from 'zod';
 import { validationMessage } from './services/validation.js';
 import { userRoutes } from './routes/users.js';
 import { projectRoutes } from './routes/projects.js';
+import { wikiRoutes } from './routes/wiki.js';
 import { env } from './config/env.js';
 import { initializeDatabase } from './db/database.js';
 import { authRoutes } from './routes/auth.js';
@@ -38,5 +39,6 @@ await app.register(serverRoutes, { prefix: '/api' });
 await app.register(homeAssistantRoutes, { prefix: '/api' });
 await app.register(userRoutes, { prefix: '/api' });
 await app.register(projectRoutes, { prefix: '/api' });
+await app.register(wikiRoutes, { prefix: '/api' });
 
 await app.listen({ port: env.PORT, host: '0.0.0.0' });
