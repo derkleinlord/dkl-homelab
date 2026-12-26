@@ -22,3 +22,8 @@ export interface SynologySystem {
   volumes: { name: string; status: string; total: number; used: number; free: number }[];
   disks: { id: string; name: string; model: string; size?: number; health: string; smartStatus: string; temperature?: number; warning: boolean }[];
 }
+export type TaskStatus = 'new' | 'in_progress' | 'waiting' | 'done';
+export type TaskPriority = 'low' | 'normal' | 'high';
+export interface Project { id: string; name: string; description: string | null; total: number; done: number; }
+export interface Task { id: string; title: string; description: string | null; status: TaskStatus; priority: TaskPriority; dueDate: string | null; assigneeId: string | null; assigneeName: string | null; }
+export interface UserName { id: string; name: string; }

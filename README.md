@@ -33,6 +33,8 @@ Danach sind die Anwendungen standardmäßig unter folgenden Adressen erreichbar:
 
 - Projektstruktur mit getrenntem React-Frontend und Node.js-Backend
 - SQLite-Schema für Benutzer, Proxmox-Verbindungen und Aktivitätsprotokoll
+- Mehrere Benutzer mit den Rollen Betrachter, Bediener, Admin und Eigentümer
+- Projekte mit Kanban-Board, Priorität, Fälligkeit und Zuständigkeit
 - Login mit Benutzername und Passwort, Bootstrap des ersten Eigentümers und rollenbasierte Backend-Prüfung
 - Dark-Mode-Grundlayout im orangen Glow-Stil mit fester Navigation
 - Dashboard mit klar gekennzeichneten Mockdaten

@@ -161,13 +161,13 @@ export async function serverRoutes(app: FastifyInstance) {
     return { ok: true, message };
   });
 
-  app.get('/servers/:id/files', { preHandler: requireAuth() }, async (request) => {
+  app.get('/servers/:id/files', { preHandler: requireAuth('operate') }, async (request) => {
     const server = await loadServer(paramsSchema.parse(request.params).id);
     const target = fileSchema.parse(request.query).path;
     return { path: target, entries: await withClient(server, async (client) => listDirectory(await getSftp(client), target)) };
   });
 
-  app.get('/servers/:id/files/download', { preHandler: requireAuth() }, async (request, reply) => {
+  app.get('/servers/:id/files/download', { preHandler: requireAuth('operate') }, async (request, reply) => {
     const server = await loadServer(paramsSchema.parse(request.params).id);
     const target = fileSchema.parse(request.query).path;
     const content = await withClient(server, async (client) => {
