@@ -527,7 +527,7 @@ form.card textarea {
     padding: .9rem;
     border: 1px solid var(--line-strong);
     border-radius: 14px;
-    background: #0c090788;
+    background: #08080a88;
   }
 
   .resource-card header {
@@ -586,7 +586,7 @@ form.card textarea {
     overflow: visible;
     border-top: 1px solid var(--line-strong);
     border-right: 0;
-    background: rgb(18 13 10 / 96%);
+    background: rgb(13 12 14 / 96%);
     box-shadow: 0 -12px 30px rgb(0 0 0 / 35%);
     backdrop-filter: blur(14px);
   }
@@ -796,7 +796,7 @@ form.card textarea {
     padding: .75rem;
     border: 1px solid var(--line-strong);
     border-radius: 13px;
-    background: #0c090788;
+    background: #08080a88;
   }
 
   .file-card-name {

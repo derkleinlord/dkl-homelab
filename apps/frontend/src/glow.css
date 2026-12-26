@@ -1,80 +1,111 @@
 /* Oranger Glow: wird nach styles.css und navigation.css geladen und ändert nur die Optik. */
 :root {
-  --glow: 0 0 18px rgb(249 115 22 / 38%);
-  --glow-strong: 0 0 28px rgb(249 115 22 / 60%);
-  --gradient: linear-gradient(135deg, #ea580c, #f97316 45%, #fbbf24);
+  --gradient: linear-gradient(120deg, #ea580c, #f97316 40%, #fb923c 70%, #fbbf24);
+  --glow: 0 6px 24px rgb(249 115 22 / 45%);
+  --glass: linear-gradient(160deg, rgb(249 115 22 / 13%), rgb(255 255 255 / 4%) 42%, rgb(255 255 255 / 2%)), rgb(20 18 21 / 72%);
+  --edge: rgb(255 255 255 / 9%);
 }
 
-body {
-  background:
-    radial-gradient(900px 600px at 85% -10%, rgb(249 115 22 / 18%), transparent 70%),
-    radial-gradient(700px 500px at 10% 110%, rgb(251 191 36 / 10%), transparent 70%),
-    var(--bg);
-  background-attachment: fixed;
-}
+body { background: var(--bg); }
 
-.card,
+/* Die große Lichtquelle am oberen Rand. Der Schein steckt im Verlauf, weil riesige box-shadows Kacheln zeichnen. */
+.login::before,
+.shell::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  left: 50%;
+  width: var(--orb);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: radial-gradient(circle closest-side,
+    #0b0706 50%, #2a0d03 59%, #7c2d12 66%, #ea580c 72%, #fb923c 75.5%, #ffedd5 76.8%,
+    rgb(251 146 60 / 65%) 77.4%, rgb(234 88 12 / 34%) 82%, rgb(194 65 12 / 12%) 90%, transparent 100%);
+}
+/* 0.115 = Abstand zwischen leuchtendem Rand und Elementkante */
+.login::before { --orb: max(990px, 156vw); bottom: calc(100% - 27vh - var(--orb) * .115); }
+.shell::before { --orb: max(1170px, 130vw); left: 62%; bottom: calc(100% - 80px - var(--orb) * .115); opacity: .65; }
+
+/* Karten aus Milchglas */
+.card {
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 18px 40px rgb(0 0 0 / 40%);
+  backdrop-filter: blur(22px);
+}
+.card h3 { color: var(--text); }
+
 .confirm-dialog,
 .console-dialog,
 .brand-dropdown {
-  border: 1px solid rgb(249 115 22 / 26%);
-  box-shadow: 0 0 22px rgb(249 115 22 / 10%), 0 18px 40px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(253 186 116 / 8%);
-}
-
-.card { transition: border-color .2s, box-shadow .2s; }
-
-.card:hover {
-  border-color: rgb(249 115 22 / 55%);
-  box-shadow: var(--glow), 0 18px 40px rgb(0 0 0 / 35%);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 60%), 0 0 40px rgb(249 115 22 / 18%);
 }
 
 .disk-card,
 .entity-card,
 .resource-card,
-.file-card { border-color: rgb(249 115 22 / 22%); }
-
+.file-card { border-color: var(--edge); border-radius: 18px; background: rgb(255 255 255 / 4%); }
 .disk-card.disk-warning { border-color: var(--yellow); }
 
-.app-sidebar {
-  border-color: rgb(249 115 22 / 28%);
-  box-shadow: 4px 0 28px rgb(249 115 22 / 9%);
+/* Symbole in orangen Kacheln */
+.node-title > svg,
+.card h3 > svg,
+.metric span > svg,
+.nas-header > div > svg {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: 14px;
+  color: #fdba74;
+  background: linear-gradient(145deg, rgb(249 115 22 / 34%), rgb(249 115 22 / 10%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
 }
+.metric span { display: flex; align-items: center; gap: .6rem; }
+.usage-label > svg { color: var(--accent); }
 
 .top span,
-.section-heading span {
-  color: var(--accent-soft);
-  text-shadow: 0 0 12px rgb(249 115 22 / 70%);
-}
+.section-heading span { color: var(--accent-soft); font-weight: 700; text-shadow: 0 1px 6px rgb(0 0 0 / 90%); }
 
 .metric strong,
-.summary-number { text-shadow: 0 0 20px rgb(249 115 22 / 55%); }
+.summary-number {
+  color: transparent;
+  background: linear-gradient(100deg, #fb923c, #fbbf24);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.metric strong { width: fit-content; }
 
-.card h3 > svg,
-.node-title > svg,
-.metric span > svg,
-.usage-label > svg { color: var(--accent); filter: drop-shadow(0 0 6px rgb(249 115 22 / 80%)); }
-
+/* Schaltflächen */
 button,
 .button-link {
+  border-radius: 999px;
   background: var(--gradient);
   color: #1c0d02;
-  box-shadow: 0 0 14px rgb(249 115 22 / 32%);
+  font-weight: 600;
+  justify-content: center;
+  box-shadow: var(--glow);
   transition: box-shadow .2s, filter .2s;
 }
-
 button:hover:not(:disabled),
-.button-link:hover { filter: brightness(1.08); box-shadow: var(--glow-strong); }
+.button-link:hover { filter: brightness(1.1); }
 
 .ghost,
 .button-link.ghost,
 .settings-tabs button:not(.active) {
-  background: var(--raised);
+  background: rgb(255 255 255 / 7%);
   color: var(--text);
-  box-shadow: inset 0 0 0 1px rgb(249 115 22 / 30%);
+  box-shadow: inset 0 0 0 1px var(--edge);
 }
+.settings-tabs button.active { background: var(--gradient); }
 
-.danger-button { background: #b91c1c; color: #fff; box-shadow: 0 0 14px rgb(239 68 68 / 35%); }
-.danger-button:hover:not(:disabled) { box-shadow: 0 0 24px rgb(239 68 68 / 60%); }
+.danger-button { background: #b91c1c; color: #fff; box-shadow: 0 6px 20px rgb(239 68 68 / 35%); }
 
 /* Unauffällige Schaltflächen bleiben ohne Füllung. */
 .app-brand,
@@ -89,12 +120,16 @@ button:hover:not(:disabled),
   color: var(--text);
   box-shadow: none;
 }
-
 .nav-item,
 .modal-close,
 .console-header-actions button { color: var(--muted); }
-
 .brand-dropdown .logout-item { color: #fecaca; }
+.brand-dropdown button,
+.server-item,
+.file-name,
+.file-card-name { justify-content: flex-start; }
+.server-item,
+.file-card-name { border-radius: 18px; }
 
 .app-brand:hover:not(:disabled),
 .nav-item:hover,
@@ -103,45 +138,74 @@ button:hover:not(:disabled),
 .file-name:hover:not(:disabled),
 .file-card-name:hover:not(:disabled),
 .modal-close:hover:not(:disabled),
-.console-header-actions button:hover:not(:disabled) { background: rgb(249 115 22 / 12%); color: #fff; box-shadow: none; }
+.console-header-actions button:hover:not(:disabled) { background: rgb(249 115 22 / 14%); color: #fff; }
 
+.nav-item { border-radius: 999px; }
 .nav-item.active,
 .server-item.active,
 .brand-dropdown button.active,
 .console-header-actions button.active {
-  background: linear-gradient(90deg, rgb(249 115 22 / 30%), rgb(249 115 22 / 6%));
-  color: #fff;
-  box-shadow: inset 3px 0 var(--accent), var(--glow);
+  background: var(--gradient);
+  color: #1c0d02;
+  box-shadow: var(--glow);
 }
+.server-item.active small { color: #431407; }
 
+.app-sidebar {
+  border-color: var(--edge);
+  background: rgb(12 11 13 / 78%);
+  backdrop-filter: blur(22px);
+}
 .app-brand img,
-.login-logo { box-shadow: var(--glow-strong); }
+.login-logo { box-shadow: 0 0 34px rgb(249 115 22 / 65%); }
 
-progress { appearance: none; height: 8px; border: 0; border-radius: 999px; background: var(--raised); box-shadow: var(--glow); }
-progress::-webkit-progress-bar { background: var(--raised); border-radius: 999px; }
-progress::-webkit-progress-value { background: var(--gradient); border-radius: 999px; }
+progress { appearance: none; height: 10px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 9%); }
+progress::-webkit-progress-bar { background: rgb(255 255 255 / 9%); border-radius: 999px; }
+progress::-webkit-progress-value { background: var(--gradient); border-radius: 999px; box-shadow: 0 0 14px rgb(249 115 22 / 80%); }
 progress::-moz-progress-bar { background: var(--gradient); border-radius: 999px; }
 
-input:focus,
-select:focus,
-textarea:focus { border-color: var(--accent); box-shadow: var(--glow); outline: none; }
+/* Felder */
+input,
+select,
+textarea { border: 1px solid var(--line-strong); border-radius: 999px; background: rgb(0 0 0 / 40%); padding: .8rem 1.15rem; }
+textarea { border-radius: 18px; }
 
 button:focus-visible,
-a:focus-visible,
+a:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+input:focus,
+select:focus,
+textarea:focus,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 20px rgb(249 115 22 / 35%); }
 
-.login-card {
-  border-color: rgb(249 115 22 / 55%);
-  box-shadow: 0 0 60px rgb(249 115 22 / 28%), 0 24px 60px rgb(0 0 0 / 50%);
-}
-.login-card:hover { box-shadow: 0 0 70px rgb(249 115 22 / 36%), 0 24px 60px rgb(0 0 0 / 50%); }
-.login-card h1 { text-shadow: 0 0 22px rgb(249 115 22 / 75%); }
+/* Anmeldung */
+.login-card { width: min(380px, 100%); margin-top: 6vh; text-align: center; }
+.login-card .login-logo { width: 104px; height: 104px; margin-bottom: .9rem; }
+.login-brand { color: var(--text); font-weight: 600; }
+.login-card h1 { margin: 2.2rem 0 .4rem; font-size: clamp(1.7rem, 7vw, 2.1rem); }
+.login-card p { margin: 0 0 1.6rem; color: var(--muted); }
+.login-card label { margin: .8rem 0; }
 .login-card input { width: 100%; }
-.login-card > button { width: 100%; margin-top: .5rem; }
+.login-card > button { width: 100%; min-height: 50px; margin-top: .6rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 699px) {
-  .app-sidebar { box-shadow: 0 -8px 30px rgb(249 115 22 / 16%); }
-  .nav-item.active { box-shadow: inset 0 3px var(--accent), var(--glow); }
+  .shell::before { --orb: 250vw; left: 50%; bottom: calc(100% - 34px - var(--orb) * .115); opacity: .6; }
+
+  .app-sidebar {
+    inset: auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;
+    width: auto;
+    padding: .35rem;
+    border: 1px solid var(--edge);
+    border-radius: 36px;
+    background: rgb(22 20 23 / 82%);
+    box-shadow: 0 14px 40px rgb(0 0 0 / 60%), 0 0 30px rgb(249 115 22 / 18%);
+  }
+  .brand-menu { right: .35rem; bottom: .35rem; }
+  .app-brand { border-radius: 999px; }
+  .nav-item { border-radius: 28px; }
+  .nav-item.active { box-shadow: var(--glow); }
+  .app-content { padding-bottom: calc(102px + env(safe-area-inset-bottom)); }
 }

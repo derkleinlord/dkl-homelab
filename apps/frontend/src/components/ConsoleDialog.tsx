@@ -46,7 +46,7 @@ export function ConsoleDialog({ title, url, onClose }: { title: string; url: str
           rfb.addEventListener('securityfailure', () => setError('Die VNC-Authentifizierung ist fehlgeschlagen.'));
           rfb.addEventListener('disconnect', (event: any) => { if (!event.detail?.clean) setError('Die VM-Konsole wurde getrennt.'); });
         } else {
-          terminal = new Terminal({ cursorBlink: true, convertEol: true, theme: { background: '#070504', foreground: '#f8efe8', cursor: '#f97316' } });
+          terminal = new Terminal({ cursorBlink: true, convertEol: true, theme: { background: '#08080a', foreground: '#f8efe8', cursor: '#f97316' } });
           fitAddon = new FitAddon(); terminal.loadAddon(fitAddon); terminal.open(container.current); fitAddon.fit();
           socket = new WebSocket(websocketUrl, 'binary'); socket.binaryType = 'arraybuffer';
           socket.onopen = () => {
