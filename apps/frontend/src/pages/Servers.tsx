@@ -37,7 +37,7 @@ export function Servers({ user }: { user: User }) {
     } catch (reason) { setEntries([]); setError(reason instanceof Error ? reason.message : 'Verzeichnis konnte nicht geladen werden.'); }
     finally { setBusy(false); }
   }, [selected, currentPath]);
-  useEffect(() => { if (selected) void loadFiles(selected, '/'); }, [selected?.id]);
+  useEffect(() => { if (selected && canOperate) void loadFiles(selected, '/'); }, [selected?.id]);
 
   async function test(server: SshServer) {
     setError(''); setNotice('Verbindung wird geprüft …');
@@ -118,7 +118,7 @@ export function Servers({ user }: { user: User }) {
           <div className="actions"><button onClick={() => void test(selected)}>Testen</button>{canOperate && <button onClick={() => setTerminal(selected)}><TerminalSquare size={17}/> Terminal</button>}
             </div>
         </div></article> : <article className="card empty-state"><Server size={32}/><h3>Kein Server ausgewählt</h3></article>}
-        {selected && <article className="card sftp-card"><div className="server-toolbar"><div className="path-heading"><h3>SFTP-Dateien</h3><code title={currentPath}>{currentPath}</code></div>
+        {selected && canOperate && <article className="card sftp-card"><div className="server-toolbar"><div className="path-heading"><h3>SFTP-Dateien</h3><code title={currentPath}>{currentPath}</code></div>
           <div className="actions"><button className="ghost" disabled={currentPath === '/'} onClick={() => void loadFiles(selected, parentPath(currentPath))}>Nach oben</button>
             {canOperate && <><button className="ghost" onClick={() => void createDirectory()}><FolderPlus size={17}/> Neuer Ordner</button>
               <button onClick={() => uploadRef.current?.click()}><Upload size={17}/> Datei hochladen</button>

@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import type { HomeAssistantConnection, ProxmoxConnection, SynologyConnection, User } from '../types/domain';
 import { ServerSettings } from '../components/ServerSettings';
+import { AccountSettings, UserSettings } from '../components/UserSettings';
 
 const initialForm = { name: '', apiUrl: '', username: '', tokenId: '', tokenSecret: '', consolePassword: '' };
 
 export function SettingsPage({ user, onChanged }: { user: User; onChanged: () => void }) {
-  const [tab, setTab] = useState<'proxmox' | 'synology' | 'servers' | 'smart-home'>('proxmox');
+  const isAdmin = user.role === 'admin' || user.role === 'owner';
+  const [tab, setTab] = useState<'proxmox' | 'synology' | 'servers' | 'smart-home' | 'users' | 'account'>(isAdmin ? 'proxmox' : 'account');
   const [connections, setConnections] = useState<ProxmoxConnection[]>([]);
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState<string>();
@@ -19,7 +21,7 @@ export function SettingsPage({ user, onChanged }: { user: User; onChanged: () =>
       setConnections(result.connections);
     } catch (err) { setError(err instanceof Error ? err.message : 'Einstellungen konnten nicht geladen werden.'); }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { if (isAdmin) void load(); }, []);
 
   function edit(connection: ProxmoxConnection) {
     setEditingId(connection.id);
@@ -49,15 +51,12 @@ export function SettingsPage({ user, onChanged }: { user: User; onChanged: () =>
     } catch (err) { setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.'); }
   }
 
-  if (user.role !== 'admin' && user.role !== 'owner') return <><header className="top"><div><span>System</span><h2>Einstellungen</h2></div></header><div className="error">Nur Administratoren können Verbindungen verwalten.</div></>;
+  const tabs = [...(isAdmin ? [['proxmox', 'Proxmox'], ['synology', 'Synology'], ['servers', 'Server'], ['smart-home', 'Smart Home'], ['users', 'Benutzer']] as const : []), ['account', 'Mein Konto'] as const];
   return <><header className="top"><div><span>System</span><h2>Einstellungen</h2></div></header>
     <div className="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
-      <button type="button" role="tab" aria-selected={tab === 'proxmox'} className={tab === 'proxmox' ? 'active' : 'ghost'} onClick={() => setTab('proxmox')}>Proxmox</button>
-      <button type="button" role="tab" aria-selected={tab === 'synology'} className={tab === 'synology' ? 'active' : 'ghost'} onClick={() => setTab('synology')}>Synology</button>
-      <button type="button" role="tab" aria-selected={tab === 'servers'} className={tab === 'servers' ? 'active' : 'ghost'} onClick={() => setTab('servers')}>Server</button>
-      <button type="button" role="tab" aria-selected={tab === 'smart-home'} className={tab === 'smart-home' ? 'active' : 'ghost'} onClick={() => setTab('smart-home')}>Smart Home</button>
+      {tabs.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} className={tab === id ? 'active' : 'ghost'} onClick={() => setTab(id)}>{label}</button>)}
     </div>
-    {tab === 'smart-home' ? <HomeAssistantSettings onChanged={onChanged}/> : tab === 'servers' ? <ServerSettings onChanged={onChanged}/> : tab === 'synology' ? <SynologySettings onChanged={onChanged}/> : <section className="grid two settings-grid">
+    {tab === 'account' ? <AccountSettings/> : tab === 'users' ? <UserSettings currentUser={user}/> : tab === 'smart-home' ? <HomeAssistantSettings onChanged={onChanged}/> : tab === 'servers' ? <ServerSettings onChanged={onChanged}/> : tab === 'synology' ? <SynologySettings onChanged={onChanged}/> : <section className="grid two settings-grid">
     <article className="card"><h3>Proxmox-Verbindungen</h3>
       {connections.length === 0 ? <p className="muted">Noch kein Proxmox-Server eingerichtet.</p> :
         connections.map((connection) => <div className="connection" key={connection.id}>

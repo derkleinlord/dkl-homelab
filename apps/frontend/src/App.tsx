@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Layout, type View } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Login } from './pages/Login';
+import { Projects } from './pages/Projects';
 import { Proxmox } from './pages/Proxmox';
 import { SettingsPage } from './pages/Settings';
 import { Synology } from './pages/Synology';
@@ -10,52 +11,58 @@ import { SmartHome } from './pages/SmartHome';
 import { api } from './services/api';
 import type { User } from './types/domain';
 
-const paths: Record<View, string> = { dashboard: '/', proxmox: '/proxmox', synology: '/synology', servers: '/servers', 'smart-home': '/smart-home', settings: '/settings' };
-function viewFromPath(): View {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  if (path === '/proxmox') return 'proxmox';
-  if (path === '/synology') return 'synology';
-  if (path === '/servers') return 'servers';
-  if (path === '/smart-home') return 'smart-home';
-  if (path === '/settings') return 'settings';
-  return 'dashboard';
+const paths: Record<View, string> = { dashboard: '/', projects: '/projects', proxmox: '/proxmox', synology: '/synology', servers: '/servers', 'smart-home': '/smart-home', settings: '/settings' };
+
+/** Der erste Pfadteil wählt die Ansicht, der zweite ein Objekt darin, z. B. /projects/<id>. */
+function routeFromPath(): { view: View; id?: string } {
+  const [first, id] = window.location.pathname.split('/').filter(Boolean);
+  const view = (Object.keys(paths) as View[]).find((key) => paths[key] === `/${first}`) ?? 'dashboard';
+  return { view, id };
 }
 
 export function App() {
   const [user, setUser] = useState<User | null>();
-  const [view, setView] = useState<View>(viewFromPath);
+  const [route, setRoute] = useState(routeFromPath);
   const [dataVersion, setDataVersion] = useState(0);
   useEffect(() => { api<{ user: User | null }>('/auth/me').then((res) => setUser(res.user)).catch(() => setUser(null)); }, []);
   useEffect(() => {
-    const onPopState = () => setView(viewFromPath());
+    const onPopState = () => setRoute(routeFromPath());
+    const onUnauthorized = () => setUser(null);
     window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('dkl:unauthorized', onUnauthorized);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('dkl:unauthorized', onUnauthorized);
+    };
   }, []);
 
-  function navigate(nextView: View) {
-    if (nextView === view) return;
-    window.history.pushState({}, '', paths[nextView]);
-    setView(nextView);
+  function navigate(view: View, id?: string) {
+    if (view === route.view && id === route.id) return;
+    window.history.pushState({}, '', id ? `${paths[view]}/${id}` : paths[view]);
+    setRoute({ view, id });
   }
   async function logout() {
     await api('/auth/logout', { method: 'POST' });
     window.history.replaceState({}, '', '/');
-    setView('dashboard');
+    setRoute({ view: 'dashboard', id: undefined });
     setUser(null);
   }
   if (user === undefined) return <main className="login">Lade…</main>;
   if (!user) return <Login onLogin={setUser} />;
 
+  const { view, id } = route;
   const content = view === 'dashboard'
     ? <Dashboard key={dataVersion}/>
-    : view === 'proxmox'
-      ? <Proxmox key={dataVersion}/>
-      : view === 'synology'
-        ? <Synology key={dataVersion}/>
-        : view === 'servers'
-          ? <Servers user={user} key={dataVersion}/>
-          : view === 'smart-home'
-            ? <SmartHome user={user} key={dataVersion}/>
-            : <SettingsPage user={user} onChanged={() => setDataVersion((value) => value + 1)}/>;
-  return <Layout view={view} onNavigate={navigate} onLogout={logout}>{content}</Layout>;
+    : view === 'projects'
+      ? <Projects user={user} projectId={id} onOpen={(projectId) => navigate('projects', projectId)}/>
+      : view === 'proxmox'
+        ? <Proxmox key={dataVersion}/>
+        : view === 'synology'
+          ? <Synology key={dataVersion}/>
+          : view === 'servers'
+            ? <Servers user={user} key={dataVersion}/>
+            : view === 'smart-home'
+              ? <SmartHome user={user} key={dataVersion}/>
+              : <SettingsPage user={user} onChanged={() => setDataVersion((value) => value + 1)}/>;
+  return <Layout view={view} onNavigate={(next) => navigate(next)} onLogout={logout}>{content}</Layout>;
 }

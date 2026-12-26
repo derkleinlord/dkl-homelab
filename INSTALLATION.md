@@ -188,6 +188,8 @@ npm run dev
 
 Beim ersten Aufruf über **Ersten Eigentümer anlegen** das erste Benutzerkonto
 mit Benutzername und Passwort erstellen. Eine E-Mail-Adresse wird nicht benötigt.
+Das Passwort braucht mindestens 8 Zeichen. Weitere Personen legst du unter
+**Einstellungen → Benutzer** an.
 
 ## 8. Produktions-Build und PM2
 

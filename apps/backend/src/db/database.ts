@@ -59,5 +59,11 @@ export async function initializeDatabase(): Promise<void> {
     if (tableName === 'users' && existingColumns.has('email')) {
       await pool.query('ALTER TABLE `users` MODIFY `email` VARCHAR(320) NULL');
     }
+
+    // Benutzernamen müssen eindeutig sein, auch in Tabellen aus früheren Versionen.
+    if (tableName === 'users') {
+      const [indexes] = await pool.query<RowDataPacket[]>("SHOW INDEX FROM `users` WHERE Column_name = 'name' AND Non_unique = 0");
+      if (indexes.length === 0) await pool.query('ALTER TABLE `users` ADD UNIQUE INDEX `uq_users_name` (`name`)');
+    }
   }
 }
