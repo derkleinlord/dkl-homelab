@@ -1,0 +1,147 @@
+/* Oranger Glow: wird nach styles.css und navigation.css geladen und ändert nur die Optik. */
+:root {
+  --glow: 0 0 18px rgb(249 115 22 / 38%);
+  --glow-strong: 0 0 28px rgb(249 115 22 / 60%);
+  --gradient: linear-gradient(135deg, #ea580c, #f97316 45%, #fbbf24);
+}
+
+body {
+  background:
+    radial-gradient(900px 600px at 85% -10%, rgb(249 115 22 / 18%), transparent 70%),
+    radial-gradient(700px 500px at 10% 110%, rgb(251 191 36 / 10%), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+.card,
+.confirm-dialog,
+.console-dialog,
+.brand-dropdown {
+  border: 1px solid rgb(249 115 22 / 26%);
+  box-shadow: 0 0 22px rgb(249 115 22 / 10%), 0 18px 40px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(253 186 116 / 8%);
+}
+
+.card { transition: border-color .2s, box-shadow .2s; }
+
+.card:hover {
+  border-color: rgb(249 115 22 / 55%);
+  box-shadow: var(--glow), 0 18px 40px rgb(0 0 0 / 35%);
+}
+
+.disk-card,
+.entity-card,
+.resource-card,
+.file-card { border-color: rgb(249 115 22 / 22%); }
+
+.disk-card.disk-warning { border-color: var(--yellow); }
+
+.app-sidebar {
+  border-color: rgb(249 115 22 / 28%);
+  box-shadow: 4px 0 28px rgb(249 115 22 / 9%);
+}
+
+.top span,
+.section-heading span {
+  color: var(--accent-soft);
+  text-shadow: 0 0 12px rgb(249 115 22 / 70%);
+}
+
+.metric strong,
+.summary-number { text-shadow: 0 0 20px rgb(249 115 22 / 55%); }
+
+.card h3 > svg,
+.node-title > svg,
+.metric span > svg,
+.usage-label > svg { color: var(--accent); filter: drop-shadow(0 0 6px rgb(249 115 22 / 80%)); }
+
+button,
+.button-link {
+  background: var(--gradient);
+  color: #1c0d02;
+  box-shadow: 0 0 14px rgb(249 115 22 / 32%);
+  transition: box-shadow .2s, filter .2s;
+}
+
+button:hover:not(:disabled),
+.button-link:hover { filter: brightness(1.08); box-shadow: var(--glow-strong); }
+
+.ghost,
+.button-link.ghost,
+.settings-tabs button:not(.active) {
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgb(249 115 22 / 30%);
+}
+
+.danger-button { background: #b91c1c; color: #fff; box-shadow: 0 0 14px rgb(239 68 68 / 35%); }
+.danger-button:hover:not(:disabled) { box-shadow: 0 0 24px rgb(239 68 68 / 60%); }
+
+/* Unauffällige Schaltflächen bleiben ohne Füllung. */
+.app-brand,
+.nav-item,
+.brand-dropdown button,
+.server-item,
+.file-name,
+.file-card-name,
+.modal-close,
+.console-header-actions button {
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+}
+
+.nav-item,
+.modal-close,
+.console-header-actions button { color: var(--muted); }
+
+.brand-dropdown .logout-item { color: #fecaca; }
+
+.app-brand:hover:not(:disabled),
+.nav-item:hover,
+.brand-dropdown button:hover:not(:disabled),
+.server-item:hover:not(:disabled),
+.file-name:hover:not(:disabled),
+.file-card-name:hover:not(:disabled),
+.modal-close:hover:not(:disabled),
+.console-header-actions button:hover:not(:disabled) { background: rgb(249 115 22 / 12%); color: #fff; box-shadow: none; }
+
+.nav-item.active,
+.server-item.active,
+.brand-dropdown button.active,
+.console-header-actions button.active {
+  background: linear-gradient(90deg, rgb(249 115 22 / 30%), rgb(249 115 22 / 6%));
+  color: #fff;
+  box-shadow: inset 3px 0 var(--accent), var(--glow);
+}
+
+.app-brand img,
+.login-logo { box-shadow: var(--glow-strong); }
+
+progress { appearance: none; height: 8px; border: 0; border-radius: 999px; background: var(--raised); box-shadow: var(--glow); }
+progress::-webkit-progress-bar { background: var(--raised); border-radius: 999px; }
+progress::-webkit-progress-value { background: var(--gradient); border-radius: 999px; }
+progress::-moz-progress-bar { background: var(--gradient); border-radius: 999px; }
+
+input:focus,
+select:focus,
+textarea:focus { border-color: var(--accent); box-shadow: var(--glow); outline: none; }
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+
+.login-card {
+  border-color: rgb(249 115 22 / 55%);
+  box-shadow: 0 0 60px rgb(249 115 22 / 28%), 0 24px 60px rgb(0 0 0 / 50%);
+}
+.login-card:hover { box-shadow: 0 0 70px rgb(249 115 22 / 36%), 0 24px 60px rgb(0 0 0 / 50%); }
+.login-card h1 { text-shadow: 0 0 22px rgb(249 115 22 / 75%); }
+.login-card input { width: 100%; }
+.login-card > button { width: 100%; margin-top: .5rem; }
+
+@media (max-width: 699px) {
+  .app-sidebar { box-shadow: 0 -8px 30px rgb(249 115 22 / 16%); }
+  .nav-item.active { box-shadow: inset 0 3px var(--accent), var(--glow); }
+}

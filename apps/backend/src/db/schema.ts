@@ -8,8 +8,7 @@ export const tables: Record<string, TableDefinition> = {
     create: `
       CREATE TABLE IF NOT EXISTS users (
         id VARCHAR(36) PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
-        email VARCHAR(320) NOT NULL UNIQUE,
+        name VARCHAR(255) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
         role ENUM('viewer', 'operator', 'admin', 'owner') NOT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -18,7 +17,6 @@ export const tables: Record<string, TableDefinition> = {
     columns: {
       id: 'VARCHAR(36) NOT NULL',
       name: 'VARCHAR(255) NOT NULL',
-      email: 'VARCHAR(320) NOT NULL',
       password_hash: 'VARCHAR(255) NOT NULL',
       role: "ENUM('viewer', 'operator', 'admin', 'owner') NOT NULL",
       created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'

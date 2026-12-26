@@ -6,8 +6,8 @@ import { getDb } from '../db/database.js';
 import { hashPassword, verifyPassword } from '../services/security.js';
 import type { Role, SessionUser } from '../types.js';
 
-const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
-const bootstrapSchema = loginSchema.extend({ name: z.string().min(2) });
+const loginSchema = z.object({ username: z.string().trim().min(1), password: z.string().min(1) });
+const bootstrapSchema = loginSchema.extend({ username: z.string().trim().min(2) });
 interface CountRow extends RowDataPacket { count: number }
 interface UserRow extends RowDataPacket, SessionUser { password_hash: string; role: Role }
 
@@ -26,10 +26,10 @@ export async function authRoutes(app: FastifyInstance) {
     const userCount = countRows[0];
     if (userCount.count > 0) return reply.code(409).send({ message: 'Bootstrap wurde bereits abgeschlossen.' });
     const body = bootstrapSchema.parse(request.body);
-    const user: SessionUser = { id: randomUUID(), name: body.name, email: body.email, role: 'owner' };
+    const user: SessionUser = { id: randomUUID(), name: body.username, role: 'owner' };
     await db.execute(
-      'INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)',
-      [user.id, user.name, user.email, await hashPassword(body.password), user.role]
+      'INSERT INTO users (id, name, password_hash, role) VALUES (?, ?, ?, ?)',
+      [user.id, user.name, await hashPassword(body.password), user.role]
     );
     request.session.set('user', user);
     return { user };
@@ -39,12 +39,12 @@ export async function authRoutes(app: FastifyInstance) {
     const db = getDb();
     const body = loginSchema.parse(request.body);
     const [rows] = await db.execute<UserRow[]>(
-      'SELECT id, name, email, password_hash, role FROM users WHERE email = ? LIMIT 1',
-      [body.email]
+      'SELECT id, name, password_hash, role FROM users WHERE name = ? LIMIT 1',
+      [body.username]
     );
     const row = rows[0];
-    if (!row || !(await verifyPassword(body.password, row.password_hash))) return reply.code(401).send({ message: 'E-Mail oder Passwort ist falsch.' });
-    const user = { id: row.id, name: row.name, email: row.email, role: row.role };
+    if (!row || !(await verifyPassword(body.password, row.password_hash))) return reply.code(401).send({ message: 'Benutzername oder Passwort ist falsch.' });
+    const user = { id: row.id, name: row.name, role: row.role };
     request.session.set('user', user);
     return { user };
   });

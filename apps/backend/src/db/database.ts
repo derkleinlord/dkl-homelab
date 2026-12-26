@@ -54,5 +54,10 @@ export async function initializeDatabase(): Promise<void> {
         );
       }
     }
+
+    // Ältere Installationen haben noch eine Pflichtspalte "email"; die Anmeldung läuft jetzt über den Benutzernamen.
+    if (tableName === 'users' && existingColumns.has('email')) {
+      await pool.query('ALTER TABLE `users` MODIFY `email` VARCHAR(320) NULL');
+    }
   }
 }

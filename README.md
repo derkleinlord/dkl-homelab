@@ -33,8 +33,8 @@ Danach sind die Anwendungen standardmäßig unter folgenden Adressen erreichbar:
 
 - Projektstruktur mit getrenntem React-Frontend und Node.js-Backend
 - SQLite-Schema für Benutzer, Proxmox-Verbindungen und Aktivitätsprotokoll
-- Login, Bootstrap des ersten Eigentümers und rollenbasierte Backend-Prüfung
-- Dark-Mode-Grundlayout mit fester Navigation
+- Login mit Benutzername und Passwort, Bootstrap des ersten Eigentümers und rollenbasierte Backend-Prüfung
+- Dark-Mode-Grundlayout im orangen Glow-Stil mit fester Navigation
 - Dashboard mit klar gekennzeichneten Mockdaten
 - Proxmox-Verbindungsverwaltung mit verschlüsselter Token-Speicherung
 - Proxmox-VM-/LXC-Übersicht und Start/Stop/Neustart als Mock-Aktion

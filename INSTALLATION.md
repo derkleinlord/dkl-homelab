@@ -187,7 +187,7 @@ npm run dev
 - Backend-API: http://localhost:4000/api
 
 Beim ersten Aufruf über **Ersten Eigentümer anlegen** das erste Benutzerkonto
-erstellen.
+mit Benutzername und Passwort erstellen. Eine E-Mail-Adresse wird nicht benötigt.
 
 ## 8. Produktions-Build und PM2
 

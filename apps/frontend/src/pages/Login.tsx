@@ -3,9 +3,8 @@ import { api } from '../services/api';
 import type { User } from '../types/domain';
 
 export function Login({ onLogin }: { onLogin: (user: User) => void }) {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('Dennis');
   const [bootstrap, setBootstrap] = useState(false);
   const [needsBootstrap, setNeedsBootstrap] = useState(false);
   const [error, setError] = useState('');
@@ -22,7 +21,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
     try {
       const result = await api<{ user: User }>(bootstrap ? '/auth/bootstrap' : '/auth/login', {
         method: 'POST',
-        body: JSON.stringify(bootstrap ? { name, email, password } : { email, password })
+        body: JSON.stringify({ username, password })
       });
       onLogin(result.user);
     } catch (err) {
@@ -36,9 +35,8 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
         <img className="login-logo" src="/favicon.png" alt="DKL Logo" />
         <h1>DKL Homelab</h1>
         <p>Zentrale Verwaltung für Server, Dienste und Proxmox.</p>
-        {bootstrap && <label>Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>}
-        <label>E-Mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label>Passwort<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        <label>Benutzername<input autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} /></label>
+        <label>Passwort<input type="password" autoComplete={bootstrap ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
         {error && <div className="error">{error}</div>}
         <button>{bootstrap ? 'Eigentümer anlegen' : 'Anmelden'}</button>
         {needsBootstrap && (
