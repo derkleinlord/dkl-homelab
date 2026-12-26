@@ -4,7 +4,7 @@ import { api } from '../services/api';
 import type { Role, User } from '../types/domain';
 import { ConfirmDialog } from './ConfirmDialog';
 
-const roleLabels: Record<Role, string> = { viewer: 'Betrachter (nur ansehen)', operator: 'Bediener (schalten und bearbeiten)', admin: 'Admin (Verbindungen und Benutzer)', owner: 'Eigentümer (alles)' };
+const roleLabels: Record<Role, string> = { viewer: 'Betrachter (nur ansehen)', operator: 'Bediener (Aufgaben, Geräte, SSH-Terminal, Dateien, Proxmox-Konsole und Neustarts)', admin: 'Admin (Verbindungen und Benutzer)', owner: 'Eigentümer (alles)' };
 const emptyForm = { username: '', password: '', role: 'operator' as Role };
 const message = (reason: unknown) => reason instanceof Error ? reason.message : 'Aktion fehlgeschlagen.';
 

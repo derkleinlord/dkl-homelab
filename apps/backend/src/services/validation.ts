@@ -12,7 +12,9 @@ export function validationMessage(error: ZodError): string {
   const issue = error.issues[0];
   const field = String(issue.path[0] ?? '');
   const label = fieldNames[field] ?? (field || 'Eingabe');
-  if (issue.code === 'too_small') return `${label}: mindestens ${issue.minimum} Zeichen.`;
-  if (issue.code === 'too_big') return `${label}: höchstens ${issue.maximum} Zeichen.`;
+  // Eigene Prüfungen bringen ihren Text schon mit.
+  if (issue.code === 'custom' && issue.message) return issue.message;
+  if (issue.code === 'too_small') return `${label}: mindestens ${issue.minimum}${issue.type === 'string' ? ' Zeichen' : ''}.`;
+  if (issue.code === 'too_big') return `${label}: höchstens ${issue.maximum}${issue.type === 'string' ? ' Zeichen' : ''}.`;
   return `${label}: ungültige Eingabe.`;
 }

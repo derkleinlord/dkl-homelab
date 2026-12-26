@@ -123,21 +123,30 @@ function Board({ projectId, canEdit, onBack }: { projectId: string; canEdit: boo
           onDrop={(event) => { event.preventDefault(); drop(status, cards.filter((task) => task.id !== dragged).length); }}>
           <div className="board-title"><h3>{label} <span className="muted">{cards.length}</span></h3>
             {canEdit && <button type="button" className="ghost icon-button" aria-label={`Aufgabe in „${label}“ anlegen`} title="Neue Aufgabe" onClick={() => setDraft(newTask(status))}><Plus size={17}/></button>}</div>
-          {cards.map((task) => <button type="button" className={`task task-${task.priority}`} key={task.id} draggable={canEdit}
+          {cards.map((task) => {
+            const open = () => setDraft({ id: task.id, title: task.title, description: task.description ?? '', status: task.status, priority: task.priority, dueDate: task.dueDate, assigneeId: task.assigneeId });
+            // Ein div statt button, weil Firefox Schaltflächen nicht zuverlässig ziehen lässt.
+            return <div role="button" tabIndex={0} className={`task task-${task.priority}`} key={task.id} draggable={canEdit}
             onDragStart={(event) => { event.dataTransfer.setData('text/plain', task.id); setDragged(task.id); }}
             onDragEnd={() => setDragged(undefined)}
             onDrop={(event) => {
               event.preventDefault(); event.stopPropagation();
-              drop(status, cards.filter((item) => item.id !== dragged).findIndex((item) => item.id === task.id));
+              if (task.id === dragged) return setDragged(undefined);
+              // Unterhalb der Kartenmitte landet die Aufgabe hinter der Karte, sonst davor.
+              const box = event.currentTarget.getBoundingClientRect();
+              const below = event.clientY > box.top + box.height / 2 ? 1 : 0;
+              drop(status, cards.filter((item) => item.id !== dragged).findIndex((item) => item.id === task.id) + below);
             }}
-            onClick={() => setDraft({ id: task.id, title: task.title, description: task.description ?? '', status: task.status, priority: task.priority, dueDate: task.dueDate, assigneeId: task.assigneeId })}>
+            onClick={open}
+            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } }}>
             <strong>{task.title}</strong>
             <span className="task-meta">
               {task.priority !== 'normal' && <span className={`task-chip chip-${task.priority}`}>{priorityLabels[task.priority]}</span>}
               {task.dueDate && <span className={`task-chip ${task.dueDate < today() && status !== 'done' ? 'chip-overdue' : ''}`}><CalendarDays size={13}/> {formatDate(task.dueDate)}</span>}
               {task.assigneeName && <span className="task-chip"><UserRound size={13}/> {task.assigneeName}</span>}
             </span>
-          </button>)}
+          </div>;
+          })}
         </div>;
       })}
     </section>

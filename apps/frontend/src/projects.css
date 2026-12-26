@@ -10,9 +10,10 @@
 .board-column { display: grid; gap: .6rem; margin: 0; padding: .75rem; min-height: 160px; align-content: start; }
 .board-title { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .board-title h3 { margin: 0; }
-button.task { display: grid; gap: .5rem; width: 100%; padding: .8rem; border: 1px solid var(--edge); border-left: 3px solid var(--line-strong); border-radius: 16px; background: rgb(255 255 255 / 5%); color: var(--text); text-align: left; box-shadow: none; justify-content: stretch; }
-button.task:hover:not(:disabled) { background: rgb(249 115 22 / 12%); }
-button.task-high { border-left-color: var(--accent); }
+.task { display: grid; gap: .5rem; width: 100%; padding: .8rem; border: 1px solid var(--edge); border-left: 3px solid var(--line-strong); border-radius: 16px; background: rgb(255 255 255 / 5%); color: var(--text); cursor: pointer; }
+.task:hover { background: rgb(249 115 22 / 12%); }
+.task:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+.task-high { border-left-color: var(--accent); }
 .task strong { overflow-wrap: anywhere; }
 .task-meta { display: flex; flex-wrap: wrap; gap: .35rem; }
 .task-chip { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .5rem; border-radius: 999px; background: rgb(255 255 255 / 8%); color: var(--muted); font-size: .75rem; }
