@@ -184,7 +184,7 @@ textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow:
 
 /* Anmeldung */
 .login-card { width: min(380px, 100%); margin-top: 6vh; text-align: center; }
-.login-card .login-logo { width: 104px; height: 104px; margin-bottom: .9rem; }
+.login-card .login-logo { width: 148px; height: 148px; margin-bottom: .9rem; }
 .login-brand { color: var(--text); font-weight: 600; }
 .login-card h1 { margin: 2.2rem 0 .4rem; font-size: clamp(1.7rem, 7vw, 2.1rem); }
 .login-card p { margin: 0 0 1.6rem; color: var(--muted); }

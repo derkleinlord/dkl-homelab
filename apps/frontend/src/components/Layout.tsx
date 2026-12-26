@@ -51,7 +51,7 @@ export function Layout({ children, view, onNavigate, onLogout }: { children: Rea
 
   return <div className="shell"><aside className="app-sidebar"><div className="brand-menu" ref={menuRef}>
     <button type="button" className={menuOpen ? 'app-brand active' : 'app-brand'} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Benutzermenü öffnen" onClick={() => setMenuOpen((open) => !open)}>
-      <img src="/favicon.png" alt=""/><h1>DKL Homelab</h1>
+      <img src="/favicon.png?v=2" alt=""/><h1>DKL Homelab</h1>
     </button>
     {menuOpen && <div className="brand-dropdown" role="menu">
       <button type="button" role="menuitem" className={view === 'settings' ? 'active' : ''} onClick={() => { onNavigate('settings'); setMenuOpen(false); }}><Settings size={18} aria-hidden="true"/><span>Einstellungen</span></button>

@@ -32,7 +32,7 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
   return (
     <main className="login">
       <form onSubmit={submit} className="login-card">
-        <img className="login-logo" src="/favicon.png" alt="DKL Logo" />
+        <img className="login-logo" src="/favicon.png?v=2" alt="DKL Logo" />
         <span className="login-brand">DKL Homelab</span>
         <h1>{bootstrap ? 'Konto anlegen' : needsBootstrap ? 'Willkommen' : 'Willkommen zurück'}</h1>
         <p>Zentrale Verwaltung für Server, Dienste und Proxmox.</p>
