@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Boxes, Cpu, Download, Gauge, HardDrive, MemoryStick, Server, Upload } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
-import { api } from '../services/api';
-import { useResponsiveRefresh } from '../hooks/useResponsiveRefresh';
-import type { ProxmoxResource, SynologySystem } from '../types/domain';
+import { FavoritesTile, MyTasksTile, RecentWikiTile } from '../components/DashboardTiles';
+import { useTile } from '../hooks/useTile';
+import type { ProxmoxResource, SynologySystem, User } from '../types/domain';
 
 type ProxmoxDashboardData = {
   nodes: {
@@ -52,39 +52,16 @@ function formatUsage(used?: number, total?: number) {
   return used !== undefined ? `${formatBytes(used)} / ${formatBytes(total)}` : formatBytes(total);
 }
 
-export function Dashboard() {
-  const [data, setData] = useState<ProxmoxDashboardData>();
-  const [synologySystems, setSynologySystems] = useState<SynologySystem[]>([]);
-  const [mySpeed, setMySpeed] = useState<MySpeedData>();
-  const [error, setError] = useState('');
-  const [synologyError, setSynologyError] = useState('');
-  const loading = useRef(false);
+function TileState({ error }: { error?: string }) {
+  return error ? <div className="error">{error}</div> : <article className="card muted">Wird geladen…</article>;
+}
 
-  async function load() {
-    if (loading.current) return;
-    loading.current = true;
-    setError('');
-    try {
-      await Promise.all([
-        api<ProxmoxDashboardData>('/proxmox/resources').then(setData).catch((err) => setError(err instanceof Error ? err.message : 'Proxmox-Daten konnten nicht geladen werden.')),
-        api<{ systems: SynologySystem[] }>('/synology/status')
-          .then((result) => { setSynologySystems(result.systems); setSynologyError(''); })
-          .catch((err) => setSynologyError(err instanceof Error ? err.message : 'Synology-Daten konnten nicht geladen werden.')),
-        api<MySpeedData>('/myspeed/latest').then(setMySpeed).catch(() => setMySpeed({ configured: true, error: 'MySpeed-Daten konnten nicht geladen werden.' }))
-      ]);
-    } finally {
-      loading.current = false;
-    }
-  }
-
-  useResponsiveRefresh(load);
-
-  if (error && !data) return <div className="error">{error}</div>;
-  if (!data) return <p>Lade Proxmox-Daten…</p>;
-
-  return <><header className="top"><div><span>Übersicht</span><h2>Homelab Dashboard</h2></div></header>
+// Jeder Bereich lädt für sich, damit ein langsames oder defektes System die anderen nicht aufhält.
+function ProxmoxSection() {
+  const { data, error } = useTile<ProxmoxDashboardData>('/proxmox/resources', 'Proxmox-Daten konnten nicht geladen werden.');
+  if (!data) return <><div className="section-heading"><div><span>Live-Auslastung</span><h3>Proxmox Nodes</h3></div></div><TileState error={error}/></>;
+  return <>
     {error && <div className="error">{error}</div>}
-    {synologyError && <div className="error">{synologyError}</div>}
     {data.errors.map((item) => <div className="error" key={item.connection}><strong>{item.connection}:</strong> {item.message}</div>)}
     <div className="section-heading"><div><span>Live-Auslastung</span><h3>Proxmox Nodes</h3></div></div>
     {data.nodes.length === 0 ? <article className="card empty-state"><Server size={32}/><h3>Keine Proxmox Nodes gefunden</h3><p>Richte zuerst eine Verbindung in den Einstellungen ein.</p></article> :
@@ -98,8 +75,14 @@ export function Dashboard() {
       <article className="card"><h3>Virtuelle Maschinen</h3><strong className="summary-number">{data.vms.filter((vm) => vm.status === 'running').length}</strong><span className="muted"> von {data.vms.length} laufen</span></article>
       <article className="card"><h3>LXC-Container</h3><strong className="summary-number">{data.lxcs.filter((lxc) => lxc.status === 'running').length}</strong><span className="muted"> von {data.lxcs.length} laufen</span></article>
     </section>
+  </>;
+}
+
+function SpeedtestSection() {
+  const { data: mySpeed, error } = useTile<MySpeedData>('/myspeed/latest', 'MySpeed-Daten konnten nicht geladen werden.');
+  return <>
     <div className="section-heading"><div><span>Internet</span><h3>Letzter Speedtest</h3></div></div>
-    {!mySpeed?.configured ? <article className="card empty-state"><Gauge size={32}/><h3>MySpeed nicht eingerichtet</h3><p>Trage die Adresse mit <code>MYSPEED_URL</code> in der .env-Datei ein.</p></article> :
+    {!mySpeed ? <TileState error={error}/> : !mySpeed.configured ? <article className="card empty-state"><Gauge size={32}/><h3>MySpeed nicht eingerichtet</h3><p>Trage die Adresse mit <code>MYSPEED_URL</code> in der .env-Datei ein.</p></article> :
       mySpeed.error ? <div className="error">{mySpeed.error}</div> :
       mySpeed.latest && <section className="grid speedtest-metrics">
         <article className="card metric speedtest-card"><span><Download size={18}/> Download</span><strong>{mySpeed.latest.download.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong><small>Mbit/s</small></article>
@@ -107,9 +90,16 @@ export function Dashboard() {
         <article className="card metric speedtest-card"><span><Gauge size={18}/> Ping</span><strong>{mySpeed.latest.ping.toLocaleString('de-DE', { maximumFractionDigits: 0 })}</strong><small>ms</small></article>
         <p className="speedtest-time">Gemessen {new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(mySpeed.latest.created))}{mySpeed.latest.serverName ? ` · ${mySpeed.latest.serverName}` : ''}</p>
       </section>}
+  </>;
+}
+
+function SynologySection() {
+  const { data, error } = useTile<{ systems: SynologySystem[] }>('/synology/status', 'Synology-Daten konnten nicht geladen werden.');
+  return <>
     <div className="section-heading"><div><span>NAS</span><h3>Synology</h3></div></div>
-    {synologySystems.length === 0 ? <article className="card empty-state"><HardDrive size={32}/><h3>Keine Synology eingerichtet</h3><p>Richte das NAS unter Einstellungen → Synology ein.</p></article> :
-      <section className="grid node-grid">{synologySystems.map((nas) => <article className="card node-usage" key={nas.id}>
+    {error && <div className="error">{error}</div>}
+    {!data ? !error && <TileState/> : data.systems.length === 0 ? <article className="card empty-state"><HardDrive size={32}/><h3>Keine Synology eingerichtet</h3><p>Richte das NAS unter Einstellungen → Synology ein.</p></article> :
+      <section className="grid node-grid">{data.systems.map((nas) => <article className="card node-usage" key={nas.id}>
         <div className="node-header"><div className="node-title"><HardDrive size={22}/><div><h3>{nas.name}</h3><small>{nas.model || 'Synology NAS'}</small></div></div><StatusBadge status={nas.status}/></div>
         {nas.error && <div className="error">{nas.error}</div>}
         {nas.disks.some((disk) => disk.warning) &&
@@ -123,5 +113,18 @@ export function Dashboard() {
           </div>;
         })}
       </article>)}</section>}
+  </>;
+}
+
+export function Dashboard({ user, onOpen }: { user: User; onOpen: (view: 'projects' | 'wiki' | 'smart-home', id?: string) => void }) {
+  return <><header className="top"><div><span>Übersicht</span><h2>Homelab Dashboard</h2></div></header>
+    <FavoritesTile canOperate={user.role !== 'viewer'} onOpen={() => onOpen('smart-home')}/>
+    <section className="grid two dashboard-personal">
+      <MyTasksTile onOpen={(id) => onOpen('projects', id)}/>
+      <RecentWikiTile onOpen={(id) => onOpen('wiki', id)}/>
+    </section>
+    <ProxmoxSection/>
+    <SpeedtestSection/>
+    <SynologySection/>
   </>;
 }

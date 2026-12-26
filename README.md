@@ -36,6 +36,7 @@ Danach sind die Anwendungen standardmäßig unter folgenden Adressen erreichbar:
 - Mehrere Benutzer mit den Rollen Betrachter, Bediener, Admin und Eigentümer
 - Projekte mit Kanban-Board, Priorität, Fälligkeit und Zuständigkeit
 - Wiki mit verschachtelten Seiten, Markdown und Suche
+- Dashboard mit persönlichen Smart-Home-Favoriten, fälligen Aufgaben und zuletzt geänderten Wiki-Seiten
 - Login mit Benutzername und Passwort, Bootstrap des ersten Eigentümers und rollenbasierte Backend-Prüfung
 - Dark-Mode-Grundlayout im orangen Glow-Stil mit fester Navigation
 - Dashboard mit klar gekennzeichneten Mockdaten

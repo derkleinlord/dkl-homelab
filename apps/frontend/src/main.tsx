@@ -6,5 +6,6 @@ import './navigation.css';
 import './glow.css';
 import './projects.css';
 import './wiki.css';
+import './dashboard.css';
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

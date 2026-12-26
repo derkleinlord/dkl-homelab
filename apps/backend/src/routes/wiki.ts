@@ -27,6 +27,13 @@ export async function wikiRoutes(app: FastifyInstance) {
     return { pages };
   });
 
+  app.get('/wiki/recent', { preHandler: requireAuth() }, async () => {
+    const [pages] = await getDb().query(
+      `SELECT p.id, p.title, p.updated_at AS updatedAt, u.name AS updatedByName
+       FROM wiki_pages p LEFT JOIN users u ON u.id = p.updated_by ORDER BY p.updated_at DESC LIMIT 5`);
+    return { pages };
+  });
+
   app.get('/wiki/search', { preHandler: requireAuth() }, async (request) => {
     const { q } = searchSchema.parse(request.query);
     // % und _ sollen wörtlich gesucht werden.

@@ -66,7 +66,7 @@ export function App() {
 
   const { view, id } = route;
   const content = view === 'dashboard'
-    ? <Dashboard key={dataVersion}/>
+    ? <Dashboard key={dataVersion} user={user} onOpen={navigate}/>
     : view === 'wiki'
       ? <Wiki user={user} pageId={id} onOpen={(pageId) => navigate('wiki', pageId)}/>
       : view === 'projects'

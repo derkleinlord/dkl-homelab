@@ -1,0 +1,22 @@
+/* Favoriten und persönliche Kacheln */
+.dashboard-favorites h3, .dashboard-personal h3 { display: flex; align-items: center; gap: .5rem; margin-top: 0; }
+.dashboard-favorites h3 svg, .dashboard-personal h3 svg { color: var(--accent); }
+.dashboard-personal { align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dashboard-personal .card { margin: 0; min-width: 0; }
+.dashboard-personal { margin-bottom: 1rem; }
+.dashboard-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.dashboard-list button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .55rem .8rem; border-radius: 16px; background: rgb(255 255 255 / 4%); color: var(--text); text-align: left; font-weight: 400; box-shadow: none; }
+.dashboard-list button:hover { background: rgb(249 115 22 / 14%); }
+.dashboard-list span:first-child { display: grid; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
+.dashboard-list small { color: var(--muted); }
+button.link-button { background: none; box-shadow: none; padding: 0; min-height: 0; color: var(--accent-soft); text-decoration: underline; font: inherit; }
+
+.entity-grid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.entity-card > div:first-child { flex: 1; overflow-wrap: anywhere; }
+.entity-state { flex: 0 0 auto; }
+.entity-state button.favorite-button { background: transparent; box-shadow: none; color: var(--muted); }
+.entity-state button.favorite-button.active { color: var(--accent-2); }
+
+@media (max-width: 699px) {
+  .dashboard-personal { grid-template-columns: minmax(0, 1fr); }
+}

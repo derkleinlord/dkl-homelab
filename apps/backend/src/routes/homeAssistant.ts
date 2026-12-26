@@ -9,7 +9,25 @@ import { decryptSecret, encryptSecret } from '../services/security.js';
 const connectionSchema = z.object({ name: z.string().min(2), apiUrl: z.string().url(), token: z.string().min(1) });
 const updateSchema = connectionSchema.extend({ token: z.string().optional() });
 const idSchema = z.object({ id: z.string().uuid() });
-const actionSchema = z.object({ connectionId: z.string().uuid(), entityId: z.string().regex(/^[a-z_]+\.[a-z0-9_]+$/), action: z.enum(['turn_on', 'turn_off', 'toggle']) });
+const entityIdSchema = z.string().max(255).regex(/^[a-z_]+\.[a-z0-9_]+$/);
+const actionSchema = z.object({ connectionId: z.string().uuid(), entityId: entityIdSchema, action: z.enum(['turn_on', 'turn_off', 'toggle', 'open_cover', 'close_cover']) });
+const favoriteSchema = z.object({ connectionId: z.string().uuid(), entityId: entityIdSchema, favorite: z.boolean() });
+
+/** Übersetzt die gewünschte Aktion in den passenden Home-Assistant-Dienst der Domain. */
+function serviceFor(domain: string, action: string) {
+  const isCoverAction = action === 'open_cover' || action === 'close_cover';
+  if ((domain === 'cover') !== isCoverAction) throw Object.assign(new Error('Diese Aktion passt nicht zum Gerät.'), { statusCode: 400 });
+  // turn_on würde eine Automation nur aktivieren, nicht ausführen.
+  if (domain === 'automation') return 'trigger';
+  if (domain === 'scene' || domain === 'script') return 'turn_on';
+  return action;
+}
+type Favorite = RowDataPacket & { connectionId: string; entityId: string };
+
+async function favoritesOf(userId: string) {
+  const [rows] = await getDb().execute<Favorite[]>('SELECT connection_id AS connectionId, entity_id AS entityId FROM favorites WHERE user_id = ?', [userId]);
+  return rows;
+}
 type Connection = RowDataPacket & { id: string; name: string; apiUrl: string; encryptedToken: string };
 type HaState = { entity_id: string; state: string; attributes?: Record<string, unknown>; last_changed?: string };
 
@@ -52,12 +70,14 @@ export async function homeAssistantRoutes(app: FastifyInstance) {
     return { id, name: body.name, apiUrl: body.apiUrl };
   });
 
-  app.get('/home-assistant/entities', { preHandler: requireAuth() }, async () => {
+  app.get('/home-assistant/entities', { preHandler: requireAuth() }, async (request) => {
     const [rows] = await connections();
+    const favorites = new Set((await favoritesOf(request.session.get('user')!.id)).map((item) => `${item.connectionId}:${item.entityId}`));
     const systems = await Promise.all(rows.map(async (connection) => {
       try {
         const states = await haRequest<HaState[]>(connection, '/states');
-        const entities = states.filter((item) => ['light', 'switch', 'cover', 'climate', 'sensor', 'binary_sensor', 'scene', 'script', 'automation'].includes(item.entity_id.split('.')[0]));
+        const entities = states.filter((item) => ['light', 'switch', 'cover', 'climate', 'sensor', 'binary_sensor', 'scene', 'script', 'automation'].includes(item.entity_id.split('.')[0]))
+          .map((item) => ({ ...item, favorite: favorites.has(`${connection.id}:${item.entity_id}`) }));
         return { id: connection.id, name: connection.name, url: connection.apiUrl, status: 'online' as const, entities };
       } catch (error) {
         return { id: connection.id, name: connection.name, url: connection.apiUrl, status: 'offline' as const, entities: [], error: error instanceof Error ? error.message : 'Verbindung fehlgeschlagen.' };
@@ -66,13 +86,43 @@ export async function homeAssistantRoutes(app: FastifyInstance) {
     return { systems };
   });
 
+  app.get('/home-assistant/favorites', { preHandler: requireAuth() }, async (request) => {
+    const favorites = await favoritesOf(request.session.get('user')!.id);
+    const [rows] = await connections();
+    const used = rows.filter((connection) => favorites.some((item) => item.connectionId === connection.id));
+    const lists = await Promise.all(used.map(async (connection) => {
+      // Ist Home Assistant nicht erreichbar, bleiben die Favoriten als „nicht erreichbar“ sichtbar.
+      const states = await haRequest<HaState[]>(connection, '/states').catch(() => [] as HaState[]);
+      const byId = new Map(states.map((item) => [item.entity_id, item]));
+      return favorites.filter((item) => item.connectionId === connection.id).map((item) => ({
+        connectionId: connection.id,
+        connectionName: connection.name,
+        entity: { ...(byId.get(item.entityId) ?? { entity_id: item.entityId, state: 'unavailable' }), favorite: true }
+      }));
+    }));
+    return { favorites: lists.flat() };
+  });
+
+  app.put('/home-assistant/favorites', { preHandler: requireAuth() }, async (request) => {
+    const body = favoriteSchema.parse(request.body);
+    const values = [request.session.get('user')!.id, body.connectionId, body.entityId];
+    if (!body.favorite) {
+      await getDb().execute('DELETE FROM favorites WHERE user_id = ? AND connection_id = ? AND entity_id = ?', values);
+      return { ok: true };
+    }
+    const [rows] = await connections();
+    if (!rows.some((item) => item.id === body.connectionId)) throw Object.assign(new Error('Home-Assistant-Verbindung wurde nicht gefunden.'), { statusCode: 404 });
+    await getDb().execute('INSERT INTO favorites (user_id, connection_id, entity_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE entity_id = entity_id', values);
+    return { ok: true };
+  });
+
   app.post('/home-assistant/actions', { preHandler: requireAuth('operate') }, async (request) => {
     const body = actionSchema.parse(request.body);
     const [rows] = await connections();
     const connection = rows.find((item) => item.id === body.connectionId);
     if (!connection) throw new Error('Home-Assistant-Verbindung wurde nicht gefunden.');
     const domain = body.entityId.split('.')[0];
-    const service = ['scene', 'script', 'automation'].includes(domain) ? 'turn_on' : body.action;
+    const service = serviceFor(domain, body.action);
     await haRequest(connection, `/services/${domain}/${service}`, { method: 'POST', body: JSON.stringify({ entity_id: body.entityId }) });
     await getDb().execute('INSERT INTO activity_logs (id, user_id, action, target_system, result) VALUES (?, ?, ?, ?, ?)', [randomUUID(), request.session.get('user')?.id ?? null, service, `home-assistant:${body.entityId}`, 'success']);
     return { ok: true };

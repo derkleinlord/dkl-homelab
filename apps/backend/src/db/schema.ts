@@ -211,5 +211,22 @@ export const tables: Record<string, TableDefinition> = {
       updated_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP',
       created_at: 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'
     }
+  },
+  favorites: {
+    create: `
+      CREATE TABLE IF NOT EXISTS favorites (
+        user_id VARCHAR(36) NOT NULL,
+        connection_id VARCHAR(36) NOT NULL,
+        entity_id VARCHAR(255) NOT NULL,
+        PRIMARY KEY (user_id, connection_id, entity_id),
+        CONSTRAINT fk_favorites_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        CONSTRAINT fk_favorites_connection FOREIGN KEY (connection_id) REFERENCES home_assistant_connections (id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `,
+    columns: {
+      user_id: 'VARCHAR(36) NOT NULL',
+      connection_id: 'VARCHAR(36) NOT NULL',
+      entity_id: 'VARCHAR(255) NOT NULL'
+    }
   }
 };
