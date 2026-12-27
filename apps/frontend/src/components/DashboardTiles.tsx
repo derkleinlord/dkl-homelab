@@ -6,7 +6,7 @@ import { api } from '../services/api';
 import type { DueTask, Favorite, RecentPage } from '../types/domain';
 import { EntityCard, entityName, type EntityAction } from './EntityCard';
 
-export function FavoritesTile({ canOperate, onOpen }: { canOperate: boolean; onOpen: () => void }) {
+export function FavoritesTile({ canOperate }: { canOperate: boolean }) {
   const [favorites, setFavorites] = useState<Favorite[]>();
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -40,13 +40,14 @@ export function FavoritesTile({ canOperate, onOpen }: { canOperate: boolean; onO
   const act = (item: Favorite, action: EntityAction) => change(`${item.connectionId}:${item.entity.entity_id}`, '/home-assistant/actions', 'POST', { connectionId: item.connectionId, entityId: item.entity.entity_id, action });
   const remove = (item: Favorite) => change(`${item.connectionId}:${item.entity.entity_id}`, '/home-assistant/favorites', 'PUT', { connectionId: item.connectionId, entityId: item.entity.entity_id, favorite: false });
 
+  // Ohne Favoriten erscheint die Kachel nicht. Ein Ladefehler bleibt sichtbar, sonst fehlten sie kommentarlos.
+  if (favorites ? favorites.length === 0 : !loadError) return null;
+
   return <article className="card dashboard-favorites">
     <h3><Star size={18}/> Favoriten</h3>
     {loadError && <div className="error">{loadError}</div>}
     {actionError && <div className="error">{actionError}</div>}
-    {!favorites ? !loadError && <p className="muted">Wird geladen…</p>
-      : favorites.length === 0 ? <p className="muted">Noch keine Favoriten. Markiere Geräte im <button type="button" className="link-button" onClick={onOpen}>Smart Home</button> mit dem Stern.</p>
-      : <div className="entity-grid">{favorites.map((item) => <EntityCard key={`${item.connectionId}:${item.entity.entity_id}`} entity={item.entity} detail={item.connectionName} canOperate={canOperate}
+    {favorites && <div className="entity-grid">{favorites.map((item) => <EntityCard key={`${item.connectionId}:${item.entity.entity_id}`} entity={item.entity} detail={item.connectionName} canOperate={canOperate}
           busy={busy === `${item.connectionId}:${item.entity.entity_id}`} onAction={(action) => void act(item, action)} onFavorite={() => void remove(item)}/>)}</div>}
   </article>;
 }
