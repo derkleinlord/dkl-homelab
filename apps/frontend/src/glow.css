@@ -2,7 +2,7 @@
 :root {
   --gradient: linear-gradient(120deg, #ea580c, #f97316 40%, #fb923c 70%, #fbbf24);
   --glow: 0 6px 24px rgb(249 115 22 / 45%);
-  --glass: linear-gradient(160deg, rgb(249 115 22 / 13%), rgb(255 255 255 / 4%) 42%, rgb(255 255 255 / 2%)), rgb(20 18 21 / 72%);
+  --glass: linear-gradient(160deg, rgb(249 115 22 / 13%), rgb(255 255 255 / 4%) 42%, rgb(255 255 255 / 2%)), rgb(20 18 21 / 88%);
   --edge: rgb(255 255 255 / 9%);
 }
 
@@ -27,13 +27,12 @@ body { background: var(--bg); }
 .login::before { --orb: max(990px, 156vw); bottom: calc(100% - 27vh - var(--orb) * .115); }
 .shell::before { --orb: max(1170px, 130vw); left: 62%; bottom: calc(100% - 80px - var(--orb) * .115); opacity: .65; }
 
-/* Karten aus Milchglas */
+/* Karten im Glas-Look. Bewusst ohne backdrop-filter: der macht das Scrollen ruckelig. */
 .card {
   border: 1px solid var(--edge);
   border-radius: 24px;
   background: var(--glass);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 18px 40px rgb(0 0 0 / 40%);
-  backdrop-filter: blur(22px);
 }
 .card h3 { color: var(--text); }
 
@@ -156,8 +155,7 @@ button:hover:not(:disabled),
 
 .app-sidebar {
   border-color: var(--edge);
-  background: rgb(12 11 13 / 78%);
-  backdrop-filter: blur(22px);
+  background: rgb(12 11 13 / 92%);
 }
 .app-brand img,
 .login-logo { box-shadow: 0 0 34px rgb(249 115 22 / 65%); }
@@ -203,7 +201,7 @@ textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow:
     padding: .35rem;
     border: 1px solid var(--edge);
     border-radius: 36px;
-    background: rgb(22 20 23 / 82%);
+    background: rgb(22 20 23 / 95%);
     box-shadow: 0 14px 40px rgb(0 0 0 / 60%), 0 0 30px rgb(249 115 22 / 18%);
   }
   .brand-menu { right: .35rem; bottom: .35rem; }
