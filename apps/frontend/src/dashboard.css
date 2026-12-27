@@ -9,7 +9,6 @@
 .dashboard-list button:hover { background: rgb(249 115 22 / 14%); }
 .dashboard-list span:first-child { display: grid; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
 .dashboard-list small { color: var(--muted); }
-button.link-button { background: none; box-shadow: none; padding: 0; min-height: 0; color: var(--accent-soft); text-decoration: underline; font: inherit; }
 
 .entity-grid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
 .entity-card > div:first-child { flex: 1; overflow-wrap: anywhere; }

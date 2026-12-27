@@ -116,9 +116,9 @@ function SynologySection() {
   </>;
 }
 
-export function Dashboard({ user, onOpen }: { user: User; onOpen: (view: 'projects' | 'wiki' | 'smart-home', id?: string) => void }) {
+export function Dashboard({ user, onOpen }: { user: User; onOpen: (view: 'projects' | 'wiki', id?: string) => void }) {
   return <><header className="top"><div><span>Übersicht</span><h2>Homelab Dashboard</h2></div></header>
-    <FavoritesTile canOperate={user.role !== 'viewer'} onOpen={() => onOpen('smart-home')}/>
+    <FavoritesTile canOperate={user.role !== 'viewer'}/>
     <section className="grid two dashboard-personal">
       <MyTasksTile onOpen={(id) => onOpen('projects', id)}/>
       <RecentWikiTile onOpen={(id) => onOpen('wiki', id)}/>
